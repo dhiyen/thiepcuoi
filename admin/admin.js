@@ -1,0 +1,282 @@
+(function () {
+  'use strict';
+  var cfg, fields, defaults, rsvps = [], wishes = [], dirty = false;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- Gọi API ---------- */
+  function api(method, url, body, isForm) {
+    var opt = { method: method, headers: {} };
+    if (body && !isForm) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (isForm) opt.body = body;
+    return fetch('/admin/api' + url, opt).then(function (r) {
+      if (r.status === 401) { // hết phiên đăng nhập → về trang đăng nhập
+        dirty = false;
+        location.href = '/admin/login?next=' + encodeURIComponent('/admin/');
+        throw new Error('Phiên đăng nhập đã hết');
+      }
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ('Lỗi ' + r.status));
+        return j;
+      });
+    });
+  }
+
+  /* ---------- Thông báo ---------- */
+  var toastT;
+  function toast(msg, isErr) {
+    var t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' error' : '');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.className = ''; }, 2800);
+  }
+  function setDirty(v) {
+    dirty = v;
+    $('#save').disabled = !v;
+    var st = $('#status'); st.textContent = v ? 'Có thay đổi chưa lưu' : 'Đã lưu'; st.className = 'status' + (v ? ' dirty' : '');
+  }
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  $('#logout-form').addEventListener('submit', function (e) {
+    if (dirty && !confirm('Có thay đổi chưa lưu. Vẫn đăng xuất?')) { e.preventDefault(); return; }
+    dirty = false;
+  });
+
+  /* ---------- Tabs ---------- */
+  $('#tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    $$('#tabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
+    $$('.panel').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === b.getAttribute('data-tab')); });
+    if (b.getAttribute('data-tab') === 'phanhoi' || b.getAttribute('data-tab') === 'khach') loadFeedback();
+  });
+
+  /* ---------- Thông tin chung ---------- */
+  function renderGeneral() {
+    $('#og-select').innerHTML = fields.images.map(function (i) { return '<option value="' + i.slot + '">' + esc(i.label) + '</option>'; }).join('');
+    $$('[data-bind]').forEach(function (el) { el.value = cfg[el.getAttribute('data-bind')] || ''; });
+  }
+  $$('[data-bind]').forEach(function (el) {
+    el.addEventListener('input', function () { cfg[el.getAttribute('data-bind')] = el.value; setDirty(true); });
+  });
+
+  /* ---------- Ảnh ---------- */
+  function renderImages() {
+    $('#img-grid').innerHTML = fields.images.map(function (i) {
+      return '<div class="img-card" data-slot="' + i.slot + '">' +
+        '<div class="thumb" style="background-image:url(\'' + esc(cfg.images[i.slot]) + '\')"></div>' +
+        '<div class="meta"><b>' + esc(i.label) + '</b><div class="btns">' +
+        '<label class="btn small">Đổi ảnh<input type="file" accept="image/*" hidden></label>' +
+        (cfg.images[i.slot] !== defaults.images[i.slot] ? '<button class="btn small ghost" type="button" data-reset>Ảnh mẫu</button>' : '') +
+        '</div></div></div>';
+    }).join('');
+    $('#music-preview').src = cfg.nhacNen;
+  }
+  $('#img-grid').addEventListener('change', function (e) {
+    var card = e.target.closest('.img-card'); var file = e.target.files[0]; if (!card || !file) return;
+    var slot = card.getAttribute('data-slot');
+    card.querySelector('.thumb').classList.add('loading');
+    uploadImage(file, 1600, 'image/jpeg').then(function (url) {
+      cfg.images[slot] = url; return save('Đã cập nhật ảnh');
+    }).catch(function (err) { toast(err.message, true); card.querySelector('.thumb').classList.remove('loading'); });
+  });
+  $('#img-grid').addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-reset')) return;
+    var slot = e.target.closest('.img-card').getAttribute('data-slot');
+    cfg.images[slot] = defaults.images[slot]; save('Đã khôi phục ảnh mẫu').catch(function () {});
+  });
+  $('#music-file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    toast('Đang tải nhạc lên…');
+    upload(f).then(function (url) { cfg.nhacNen = url; return save('Đã cập nhật nhạc nền'); })
+      .catch(function (err) { toast(err.message, true); });
+    e.target.value = '';
+  });
+  $('#music-reset').addEventListener('click', function () { cfg.nhacNen = defaults.nhacNen; save('Đã dùng lại nhạc mẫu').catch(function () {}); });
+
+  /** Thu nhỏ ảnh trong trình duyệt trước khi tải lên (ảnh điện thoại thường 5–10MB). */
+  function resize(file, max, type) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve(file);
+    return new Promise(function (resolve) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale === 1 && file.size < 1.5e6) return resolve(file);
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        var ctx = c.getContext('2d');
+        if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { resolve(b || file); }, type, 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+  function upload(blob, name) {
+    var fd = new FormData(); fd.append('file', blob, name || blob.name || 'file');
+    return api('POST', '/upload', fd, true).then(function (j) { return j.url; });
+  }
+  function uploadImage(file, max, type) {
+    return resize(file, max, type).then(function (b) { return upload(b, type === 'image/png' ? 'anh.png' : 'anh.jpg'); });
+  }
+
+  /* ---------- Nội dung chữ ---------- */
+  function renderTexts() {
+    var groups = [];
+    fields.texts.forEach(function (f) {
+      var g = groups.filter(function (x) { return x.name === f.group; })[0];
+      if (!g) { g = { name: f.group, items: [] }; groups.push(g); }
+      g.items.push(f);
+    });
+    $('#text-groups').innerHTML = groups.map(function (g) {
+      return '<div class="group"><h3>' + esc(g.name) + '</h3>' + g.items.map(function (f) {
+        var v = cfg.texts[f.key] || '';
+        var rows = Math.max(1, Math.min(8, v.split('\n').length + (v.length > 60 ? Math.floor(v.length / 60) : 0)));
+        return '<div class="text-field' + (v !== defaults.texts[f.key] ? ' changed' : '') + '" data-key="' + f.key + '">' +
+          '<div class="head"><span>' + esc(f.label) + '</span><button type="button" data-reset title="' + esc(defaults.texts[f.key]) + '">Chữ mẫu</button></div>' +
+          '<textarea rows="' + rows + '">' + esc(v) + '</textarea></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  $('#text-groups').addEventListener('input', function (e) {
+    var box = e.target.closest('.text-field'); if (!box) return;
+    var k = box.getAttribute('data-key');
+    cfg.texts[k] = e.target.value;
+    box.classList.toggle('changed', e.target.value !== defaults.texts[k]);
+    setDirty(true);
+  });
+  $('#text-groups').addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-reset')) return;
+    var box = e.target.closest('.text-field'), k = box.getAttribute('data-key');
+    cfg.texts[k] = defaults.texts[k]; box.querySelector('textarea').value = defaults.texts[k];
+    box.classList.remove('changed'); setDirty(true);
+  });
+
+  /* ---------- Hộp quà ---------- */
+  function renderGifts() {
+    $('#gift-list').innerHTML = cfg.hopQua.map(function (g, i) {
+      var f = function (k, label) { return '<label class="field"><span>' + label + '</span><input data-k="' + k + '" value="' + esc(g[k]) + '"></label>'; };
+      return '<div class="gift" data-i="' + i + '">' +
+        f('tieuDe', 'Tiêu đề') + f('nganHang', 'Ngân hàng') + f('soTaiKhoan', 'Số tài khoản') + f('chuTaiKhoan', 'Chủ tài khoản') +
+        '<div class="qr"><div class="box" style="' + (g.qr ? 'background-image:url(\'' + esc(g.qr) + '\')' : '') + '">' + (g.qr ? '' : 'Chưa có QR') + '</div>' +
+        '<label class="btn small">Ảnh QR<input type="file" accept="image/*" hidden></label>' +
+        (g.qr ? ' <button class="btn small ghost" type="button" data-qr-remove>Xoá</button>' : '') + '</div>' +
+        '<button class="btn small danger remove" type="button" data-remove>Xoá tài khoản này</button></div>';
+    }).join('') || '<p class="empty">Chưa có tài khoản nào.</p>';
+    $('#gift-add').style.display = cfg.hopQua.length >= 4 ? 'none' : '';
+  }
+  $('#gift-list').addEventListener('input', function (e) {
+    var box = e.target.closest('.gift'); if (!box || !e.target.dataset.k) return;
+    cfg.hopQua[+box.dataset.i][e.target.dataset.k] = e.target.value; setDirty(true);
+  });
+  $('#gift-list').addEventListener('click', function (e) {
+    var box = e.target.closest('.gift'); if (!box) return;
+    var i = +box.dataset.i;
+    if (e.target.hasAttribute('data-remove')) { cfg.hopQua.splice(i, 1); renderGifts(); setDirty(true); }
+    if (e.target.hasAttribute('data-qr-remove')) { cfg.hopQua[i].qr = ''; renderGifts(); setDirty(true); }
+  });
+  $('#gift-list').addEventListener('change', function (e) {
+    var box = e.target.closest('.gift'); var file = e.target.files && e.target.files[0]; if (!box || !file) return;
+    toast('Đang tải QR lên…');
+    uploadImage(file, 800, 'image/png').then(function (url) { cfg.hopQua[+box.dataset.i].qr = url; return save('Đã cập nhật QR'); })
+      .catch(function (err) { toast(err.message, true); });
+  });
+  $('#gift-add').addEventListener('click', function () {
+    cfg.hopQua.push({ tieuDe: 'Mừng cưới', nganHang: '', soTaiKhoan: '', chuTaiKhoan: '', qr: '' }); renderGifts(); setDirty(true);
+  });
+
+  /* ---------- Khách mời ---------- */
+  $('#base-url').value = location.origin;
+  $('#base-url').addEventListener('input', renderGuests);
+  function linkOf(g) { return g.slug ? $('#base-url').value.replace(/\/+$/, '') + '/m/' + g.slug : ''; }
+  function renderGuestInput() { $('#guest-input').value = cfg.khachMoi.map(function (g) { return g.ten; }).join('\n'); }
+  $('#guest-input').addEventListener('input', function () {
+    var old = cfg.khachMoi;
+    cfg.khachMoi = this.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (ten) {
+      var same = old.filter(function (g) { return g.ten === ten; })[0];
+      return { ten: ten, slug: same ? same.slug : '' };
+    });
+    setDirty(true); renderGuests();
+  });
+  function renderGuests() {
+    var responded = {};
+    rsvps.forEach(function (r) { if (r.khach) responded[r.khach] = r.thamDu; });
+    $('#guest-table tbody').innerHTML = cfg.khachMoi.map(function (g) {
+      var l = linkOf(g), st = responded[g.ten];
+      return '<tr><td>' + esc(g.ten) + '</td><td class="link">' + (l ? esc(l) : '<em>Lưu để tạo link</em>') + '</td>' +
+        '<td>' + (st ? '<span class="tag ' + (st === 'co' ? 'yes' : 'no') + '">' + (st === 'co' ? 'Tham dự' : 'Không') + '</span>' : '') + '</td>' +
+        '<td>' + (l ? '<button class="btn small" type="button" data-copy="' + esc(l) + '">Sao chép</button> <a class="btn small ghost" target="_blank" href="' + esc(l) + '">Mở</a>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="empty">Chưa có khách nào.</td></tr>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.getAttribute && e.target.getAttribute('data-copy'); if (!c) return;
+    copy(c).then(function () { toast('Đã sao chép link'); });
+  });
+  $('#copy-all').addEventListener('click', function () {
+    var lines = cfg.khachMoi.filter(function (g) { return g.slug; }).map(function (g) { return g.ten + ': ' + linkOf(g); });
+    if (!lines.length) return toast('Chưa có link nào — hãy nhập tên khách và lưu', true);
+    copy(lines.join('\n')).then(function () { toast('Đã sao chép ' + lines.length + ' link'); });
+  });
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove(); return Promise.resolve();
+  }
+
+  /* ---------- Phản hồi ---------- */
+  function fmt(iso) { var d = new Date(iso); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
+  function loadFeedback() {
+    return Promise.all([api('GET', '/rsvp'), api('GET', '/wishes')]).then(function (r) {
+      rsvps = r[0]; wishes = r[1]; renderFeedback(); renderGuests();
+    }).catch(function (err) { toast(err.message, true); });
+  }
+  function renderFeedback() {
+    var yes = rsvps.filter(function (r) { return r.thamDu === 'co'; }).length;
+    $('#rsvp-stats').innerHTML = '<div class="stat">Tham dự<b>' + yes + '</b></div><div class="stat">Không tham dự<b>' + (rsvps.length - yes) + '</b></div>' +
+      '<div class="stat">Lời chúc<b>' + wishes.length + '</b></div>';
+    $('#rsvp-table tbody').innerHTML = rsvps.slice().reverse().map(function (r) {
+      return '<tr><td>' + fmt(r.luc) + '</td><td>' + esc(r.ten) + '</td><td><span class="tag ' + (r.thamDu === 'co' ? 'yes">Có' : 'no">Không') + '</span></td>' +
+        '<td>' + esc(r.khach || '') + '</td><td><button class="btn small ghost" type="button" data-del-rsvp="' + r.id + '">Xoá</button></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="empty">Chưa có ai xác nhận.</td></tr>';
+    $('#wish-list').innerHTML = wishes.slice().reverse().map(function (w) {
+      return '<div class="wish"><div class="who"><span><b>' + esc(w.ten) + '</b>' + (w.khach && w.khach !== w.ten ? ' · link của ' + esc(w.khach) : '') + '</span>' +
+        '<span>' + fmt(w.luc) + ' · <a href="#" data-del-wish="' + w.id + '">Xoá</a></span></div><p>' + esc(w.loiChuc) + '</p></div>';
+    }).join('') || '<p class="empty">Chưa có lời chúc nào.</p>';
+  }
+  $('#reload-feedback').addEventListener('click', loadFeedback);
+  document.addEventListener('click', function (e) {
+    var r = e.target.getAttribute && e.target.getAttribute('data-del-rsvp');
+    var w = e.target.getAttribute && e.target.getAttribute('data-del-wish');
+    if (!r && !w) return;
+    e.preventDefault();
+    if (!confirm('Xoá mục này?')) return;
+    api('DELETE', r ? '/rsvp/' + r : '/wishes/' + w).then(loadFeedback);
+  });
+
+  /* ---------- Lưu ---------- */
+  function renderAll() { renderGeneral(); renderImages(); renderTexts(); renderGifts(); renderGuestInput(); renderGuests(); }
+  function save(msg) {
+    $('#save').disabled = true;
+    return api('PUT', '/config', cfg).then(function (j) {
+      cfg = j.config; renderAll(); setDirty(false); toast(msg || 'Đã lưu');
+      $('#preview').src = '/?t=' + Date.now();
+    }).catch(function (err) { $('#save').disabled = false; toast(err.message, true); throw err; });
+  }
+  $('#save').addEventListener('click', function () { save().catch(function () {}); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save().catch(function () {}); }
+  });
+  $('#reset').addEventListener('click', function () {
+    if (!confirm('Khôi phục toàn bộ chữ, ảnh, nhạc, hộp quà về bản mẫu?')) return;
+    api('POST', '/reset').then(function (j) { cfg = j.config; renderAll(); setDirty(false); toast('Đã khôi phục mẫu'); $('#preview').src = '/?t=' + Date.now(); });
+  });
+
+  /* ---------- Khởi động ---------- */
+  api('GET', '/config').then(function (j) {
+    cfg = j.config; fields = j.fields; defaults = j.defaults;
+    renderAll(); setDirty(false); loadFeedback();
+    (j.warnings || []).forEach(function (w) {
+      var b = document.createElement('div'); b.className = 'warn-banner'; b.textContent = '⚠ ' + w;
+      document.querySelector('.layout').before(b);
+    });
+  }).catch(function (err) { toast(err.message, true); });
+})();

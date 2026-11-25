@@ -1,0 +1,19 @@
+{
+  "name": "thiep-cuoi-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thiệp cưới online tự host — sửa chữ, ảnh, nhạc qua trang quản trị; link mời riêng cho từng khách.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

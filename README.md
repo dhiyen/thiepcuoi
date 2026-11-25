@@ -1,0 +1,110 @@
+# Thiệp cưới online (tự host bằng Docker)
+
+Thiệp cưới một trang, kèm trang quản trị để tự sửa chữ, ảnh, nhạc, và link mời riêng cho từng khách.
+
+| Địa chỉ | Dùng để |
+|---|---|
+| `/` | Thiệp chung (ghi "Trân trọng kính mời bạn") |
+| `/m/<ten-khach>` | Thiệp riêng cho một khách, ghi tên người đó và tự điền tên vào form xác nhận |
+| `/admin` | Trang quản trị: trang đăng nhập riêng (`ADMIN_USER` / `ADMIN_PASSWORD`), nhớ 30 ngày, có nút Đăng xuất |
+
+## Trang quản trị có gì
+
+- **Thông tin chung:** tiêu đề, mô tả và ảnh xem trước khi gửi link qua Zalo/Messenger; ngày giờ cưới (dùng cho đồng hồ đếm ngược và lịch).
+- **Ảnh & nhạc:** đổi ảnh bìa, ảnh chú rể, ảnh cô dâu, 6 ảnh album và nhạc nền. Ảnh tự thu nhỏ trước khi tải lên.
+- **Nội dung chữ:** sửa tất cả 43 dòng chữ trên thiệp; mỗi dòng có nút "Chữ mẫu" để khôi phục.
+- **Hộp quà:** số tài khoản và ảnh mã QR mừng cưới.
+- **Khách mời:** nhập mỗi dòng một tên, bấm lưu là có link riêng; nút "Sao chép tất cả link" để gửi hàng loạt.
+- **Xác nhận & lời chúc:** xem ai tham dự hay không, đọc lời chúc, tải về file Excel (CSV).
+
+> Ngày/tháng/năm in trên thiệp là chữ. Khi đổi ngày cưới, nhớ sửa cả trong tab **Nội dung chữ**.
+
+## Chạy thử trên máy
+
+```bash
+cp .env.example .env          # rồi sửa ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+Mở http://localhost:8080 để xem thiệp và http://localhost:8080/admin để quản trị.
+
+## Đưa lên server (VPS Linux có Docker)
+
+1. Chép cả thư mục lên server, trừ `node_modules`:
+   ```bash
+   scp -r thiep-cuoi-web user@IP-SERVER:~/
+   ```
+2. Trên server:
+   ```bash
+   cd ~/thiep-cuoi-web
+   cp .env.example .env
+   nano .env                   # đặt ADMIN_PASSWORD thật mạnh, PUBLIC_URL
+   docker compose up -d --build
+   ```
+3. Mở `http://IP-SERVER:8080` và mở cổng 8080 trên firewall nếu cần (`sudo ufw allow 8080`).
+
+### Có tên miền: bật HTTPS tự động (khuyên dùng)
+
+Link `https://` trông đáng tin hơn khi gửi cho khách, và Zalo/Facebook hiện ảnh xem trước ổn định hơn.
+
+1. Trỏ bản ghi DNS **A** của tên miền (ví dụ `thiepcuoi.tenmien.vn`) về IP server.
+2. Trong `.env`:
+   ```env
+   DOMAIN=thiepcuoi.tenmien.vn
+   PUBLIC_URL=https://thiepcuoi.tenmien.vn
+   TRUST_PROXY=true
+   ```
+3. Mở cổng 80 và 443, rồi chạy:
+   ```bash
+   docker compose --profile https up -d --build
+   ```
+   Caddy tự lấy và gia hạn chứng chỉ SSL. Sau đó bạn có thể đóng cổng 8080.
+
+## Biến môi trường (`.env`)
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `ADMIN_USER` | `admin` | Tên đăng nhập trang quản trị |
+| `ADMIN_PASSWORD` | *(bắt buộc)* | Mật khẩu; đổi xong thì mọi phiên đăng nhập cũ hết hiệu lực |
+| `PORT` | `8080` | Cổng mở ra ngoài |
+| `PUBLIC_URL` | *(trống)* | Địa chỉ công khai, dùng cho ảnh xem trước khi chia sẻ link |
+| `DOMAIN` | *(trống)* | Tên miền cho Caddy (chỉ dùng với `--profile https`) |
+| `TRUST_PROXY` | `false` | Đặt `true` khi chạy sau Caddy/Nginx; chạy trực tiếp thì giữ `false` |
+
+## Cập nhật, sao lưu, kiểm thử
+
+```bash
+# Cập nhật code (dữ liệu nằm trong volume, không mất)
+docker compose up -d --build
+
+# Sao lưu toàn bộ dữ liệu (cấu hình, ảnh đã tải, phản hồi khách)
+docker run --rm -v thiep-cuoi_thiep-data:/data -v "$PWD":/backup alpine tar czf /backup/thiep-backup.tgz -C /data .
+
+# Khôi phục
+docker run --rm -v thiep-cuoi_thiep-data:/data -v "$PWD":/backup alpine sh -c "tar xzf /backup/thiep-backup.tgz -C /data && chown -R 1000:1000 /data"
+
+# Xem log
+docker compose logs -f thiep-cuoi
+
+# Kiểm thử tự động (31 bài, chạy trên dữ liệu tạm; cần Node 20+)
+npm install && npm test
+```
+
+Tài liệu:
+
+- [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md): hướng dẫn dùng trang quản trị cho người không rành kỹ thuật, có ảnh minh hoạ
+- [BAN-GIAO.md](BAN-GIAO.md): cài đặt, vận hành, sao lưu, xử lý sự cố
+
+## Cấu trúc
+
+```
+server.js                 Máy chủ Express: dựng thiệp, API xác nhận/lời chúc, API quản trị
+views/invitation.html     Khung thiệp ({{t:t01}} = ô chữ, {{img:anh-bia}} = ô ảnh)
+defaults/config.json      Nội dung mẫu ban đầu
+defaults/fields.json      Tên hiển thị của từng ô chữ/ô ảnh trong trang quản trị
+public/                   CSS, font, ảnh trang trí, JS của thiệp
+admin/                    Giao diện trang quản trị
+/app/data (volume)        config.json, rsvp.json, wishes.json, uploads/
+```
+
+Chạy không cần Docker: `npm install && ADMIN_PASSWORD=... npm start` (Node 20 trở lên).

@@ -1,0 +1,27 @@
+# Thư viện cài bằng npm (cài lại bằng: npm install)
+node_modules/
+
+# Bí mật & cấu hình riêng từng server — KHÔNG đẩy lên git
+.env
+.env.*
+!.env.example
+
+# Dữ liệu chạy thật (nội dung đã sửa, ảnh tải lên, phản hồi khách) — nằm trong volume Docker
+data/
+*.tgz
+*.zip
+backup/
+
+# Log & file tạm
+*.log
+npm-debug.log*
+*.tmp
+.cache/
+
+# Công cụ / hệ điều hành / editor
+.playwright-mcp/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

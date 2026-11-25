@@ -1,0 +1,300 @@
+{
+  "texts": [
+    {
+      "key": "t01",
+      "label": "Chữ dọc bên phải ảnh bìa",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t02",
+      "label": "Chữ dọc bên trái ảnh bìa",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t03",
+      "label": "Lời mời (khi không có tên khách)",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t04",
+      "label": "Dòng dưới lời mời",
+      "group": "Đầu thiệp",
+      "multiline": true
+    },
+    {
+      "key": "t05",
+      "label": "Tên cặp đôi (đầu thiệp)",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t06",
+      "label": "Chữ \"Vào lúc\" (đầu thiệp)",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t07",
+      "label": "Giờ, ngày & nơi tổ chức (đầu thiệp)",
+      "group": "Đầu thiệp",
+      "multiline": true
+    },
+    {
+      "key": "t08",
+      "label": "Tiêu đề nhà trai",
+      "group": "Gia đình hai bên",
+      "multiline": false
+    },
+    {
+      "key": "t09",
+      "label": "Tiêu đề nhà gái",
+      "group": "Gia đình hai bên",
+      "multiline": false
+    },
+    {
+      "key": "t10",
+      "label": "Bố mẹ nhà trai",
+      "group": "Gia đình hai bên",
+      "multiline": true
+    },
+    {
+      "key": "t11",
+      "label": "Bố mẹ nhà gái",
+      "group": "Gia đình hai bên",
+      "multiline": true
+    },
+    {
+      "key": "t12",
+      "label": "Địa chỉ nhà trai",
+      "group": "Gia đình hai bên",
+      "multiline": false
+    },
+    {
+      "key": "t13",
+      "label": "Địa chỉ nhà gái",
+      "group": "Gia đình hai bên",
+      "multiline": false
+    },
+    {
+      "key": "t14",
+      "label": "Câu thông báo lễ thành hôn",
+      "group": "Thông báo lễ cưới",
+      "multiline": true
+    },
+    {
+      "key": "t15",
+      "label": "Tên chú rể (thông báo)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t16",
+      "label": "Chữ \"Và\"",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t17",
+      "label": "Tên cô dâu (thông báo)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t18",
+      "label": "Chữ \"Vào lúc\" (thông báo)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t19",
+      "label": "Nhãn \"Ngày\"",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t20",
+      "label": "Nhãn \"Tháng\"",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t21",
+      "label": "Nhãn \"Năm\"",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t22",
+      "label": "Ngày (số lớn)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t23",
+      "label": "Tháng (số)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t24",
+      "label": "Năm (số)",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t25",
+      "label": "Ngày âm lịch",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t26",
+      "label": "Chữ \"Tại\"",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t27",
+      "label": "Tên nhà hàng / nơi tổ chức",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t28",
+      "label": "Địa chỉ nơi tổ chức",
+      "group": "Thông báo lễ cưới",
+      "multiline": false
+    },
+    {
+      "key": "t29",
+      "label": "Câu cảm ơn sự hiện diện",
+      "group": "Thông báo lễ cưới",
+      "multiline": true
+    },
+    {
+      "key": "t30",
+      "label": "Nhãn \"Chú rể\"",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t31",
+      "label": "Tên chú rể (dưới ảnh)",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t32",
+      "label": "Thứ bậc chú rể",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t33",
+      "label": "Nhãn \"Cô dâu\"",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t34",
+      "label": "Tên cô dâu (dưới ảnh)",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t35",
+      "label": "Thứ bậc cô dâu",
+      "group": "Chú rể & cô dâu",
+      "multiline": false
+    },
+    {
+      "key": "t36",
+      "label": "Tiêu đề tờ giấy",
+      "group": "Lời nhắn",
+      "multiline": false
+    },
+    {
+      "key": "t37",
+      "label": "Đoạn lời nhắn trên tờ giấy",
+      "group": "Lời nhắn",
+      "multiline": true
+    },
+    {
+      "key": "t38",
+      "label": "Chữ ký trên tờ giấy",
+      "group": "Lời nhắn",
+      "multiline": false
+    },
+    {
+      "key": "t39",
+      "label": "Lời nhờ xác nhận tham dự",
+      "group": "Xác nhận & quà",
+      "multiline": true
+    },
+    {
+      "key": "t40",
+      "label": "Chữ trên nút hộp quà",
+      "group": "Xác nhận & quà",
+      "multiline": false
+    },
+    {
+      "key": "t41",
+      "label": "Câu dưới hộp quà",
+      "group": "Xác nhận & quà",
+      "multiline": true
+    },
+    {
+      "key": "t42",
+      "label": "Tên cặp đôi (cuối thiệp)",
+      "group": "Kết thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t43",
+      "label": "Lời cảm ơn cuối thiệp",
+      "group": "Kết thiệp",
+      "multiline": false
+    }
+  ],
+  "images": [
+    {
+      "slot": "anh-bia",
+      "label": "Ảnh bìa (đầu thiệp)"
+    },
+    {
+      "slot": "chu-re",
+      "label": "Ảnh chú rể"
+    },
+    {
+      "slot": "co-dau",
+      "label": "Ảnh cô dâu"
+    },
+    {
+      "slot": "album-1",
+      "label": "Album — ảnh 1"
+    },
+    {
+      "slot": "album-2",
+      "label": "Album — ảnh 2"
+    },
+    {
+      "slot": "album-3",
+      "label": "Album — ảnh 3"
+    },
+    {
+      "slot": "album-4",
+      "label": "Album — ảnh 4"
+    },
+    {
+      "slot": "album-5",
+      "label": "Album — ảnh 5"
+    },
+    {
+      "slot": "album-6",
+      "label": "Album — ảnh 6"
+    }
+  ]
+}

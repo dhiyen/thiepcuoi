@@ -1,0 +1,47 @@
+name: thiep-cuoi
+
+services:
+  thiep-cuoi:
+    build: .
+    image: thiep-cuoi:latest
+    container_name: thiep-cuoi
+    restart: unless-stopped
+    environment:
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Hay dat ADMIN_PASSWORD trong file .env}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    ports:
+      - "${PORT:-8080}:3000"
+    volumes:
+      - thiep-data:/app/data
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Tuỳ chọn: HTTPS tự động bằng Caddy khi bạn có tên miền.
+  # Chạy: docker compose --profile https up -d   (cần DOMAIN trong .env, mở cổng 80/443)
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    container_name: thiep-caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - thiep-cuoi
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  thiep-data:
+  caddy-data:
+  caddy-config:

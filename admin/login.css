@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2b2620;
+  background: radial-gradient(circle at 20% 10%, #f3e9d6 0, transparent 45%), radial-gradient(circle at 85% 90%, #efe2c8 0, transparent 40%), #f8f4ec;
+}
+.card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #ece4d4; border-radius: 18px; padding: 36px 32px 28px;
+  box-shadow: 0 20px 50px rgba(80, 60, 20, .08); text-align: center; }
+.logo { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: #eadcbe; color: #8f2438;
+  display: flex; align-items: center; justify-content: center; font-size: 26px; }
+h1 { margin: 0; font: 400 26px "Playfair Display", Georgia, serif; color: #5c5440; }
+.sub { margin: 6px 0 22px; color: #8a8274; }
+form { text-align: left; }
+label { display: block; font-weight: 600; margin-bottom: 14px; }
+label input:not([type=checkbox]) { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid #e3dccd; border-radius: 10px;
+  background: #fffdf9; font: inherit; color: inherit; }
+label input:focus { outline: none; border-color: #c9b48a; background: #fff; box-shadow: 0 0 0 3px rgba(234, 220, 190, .55); }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 400; color: #6b6355; }
+.check input { width: 16px; height: 16px; accent-color: #8f2438; }
+button { width: 100%; margin-top: 4px; padding: 12px; border: 0; border-radius: 10px; cursor: pointer; color: #fff; font: 600 15px inherit;
+  font-family: inherit; background: linear-gradient(135deg, #8f2438, #5f1425); }
+button:hover { filter: brightness(1.08); }
+.error { margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: #fbeceb; color: #a1281f; text-align: left; }
+.back { display: inline-block; margin-top: 18px; color: #8a8274; text-decoration: none; font-size: 13px; }
+.back:hover { color: #8f2438; }

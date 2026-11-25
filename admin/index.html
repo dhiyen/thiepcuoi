@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị thiệp cưới</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Quản trị thiệp cưới</div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="chung" class="active">Thông tin chung</button>
+    <button data-tab="anh">Ảnh &amp; nhạc</button>
+    <button data-tab="chu">Nội dung chữ</button>
+    <button data-tab="qua">Hộp quà</button>
+    <button data-tab="khach">Khách mời</button>
+    <button data-tab="phanhoi">Xác nhận &amp; lời chúc</button>
+  </nav>
+  <div class="actions">
+    <span id="status" class="status"></span>
+    <a href="/" target="_blank" class="btn ghost">Xem thiệp ↗</a>
+    <button id="save" class="btn primary" disabled>Lưu thay đổi</button>
+    <form method="post" action="/admin/logout" id="logout-form"><button class="btn ghost" type="submit">Đăng xuất</button></form>
+  </div>
+</header>
+
+<div class="layout">
+  <main id="panels">
+    <!-- Thông tin chung -->
+    <section class="panel active" data-panel="chung">
+      <h2>Thông tin chung</h2>
+      <p class="hint">Tiêu đề và mô tả hiện khi bạn gửi link qua Zalo, Messenger, Facebook.</p>
+      <label class="field"><span>Tiêu đề trang</span><input data-bind="tieuDeTrang" maxlength="200"></label>
+      <label class="field"><span>Tiêu đề khi gửi link có tên khách <em>({ten} = tên khách)</em></span><input data-bind="tieuDeCoTen" maxlength="200"></label>
+      <label class="field"><span>Mô tả khi chia sẻ link</span><textarea data-bind="moTaChiaSe" rows="3" maxlength="500"></textarea></label>
+      <label class="field"><span>Lời mời đầu thiệp khi có tên khách <em>({ten} = tên khách)</em></span><input data-bind="loiMoiCoTen" maxlength="200"></label>
+      <label class="field"><span>Ảnh xem trước khi chia sẻ link</span><select data-bind="anhChiaSe" id="og-select"></select></label>
+      <label class="field"><span>Ngày giờ cưới <em>(dùng cho đồng hồ đếm ngược và lịch, giờ Việt Nam)</em></span><input type="datetime-local" data-bind="thoiGianCuoi"></label>
+      <p class="hint">Lưu ý: ngày/tháng/năm in trên thiệp là chữ — sửa ở tab <b>Nội dung chữ</b> cho khớp.</p>
+      <div class="danger-zone">
+        <button id="reset" class="btn danger" type="button">Khôi phục toàn bộ nội dung mẫu</button>
+        <span class="hint">Giữ nguyên danh sách khách mời và phản hồi.</span>
+      </div>
+    </section>
+
+    <!-- Ảnh & nhạc -->
+    <section class="panel" data-panel="anh">
+      <h2>Ảnh &amp; nhạc</h2>
+      <p class="hint">Ảnh tự thu nhỏ còn tối đa 1600px trước khi tải lên để thiệp mở nhanh. Ảnh tỷ lệ nào cũng được — thiệp tự cắt vừa khung (ảnh dọc 4:5 đẹp nhất).</p>
+      <div class="img-grid" id="img-grid"></div>
+      <h3>Nhạc nền</h3>
+      <div class="music-row">
+        <audio id="music-preview" controls preload="none"></audio>
+        <label class="btn">Chọn file nhạc<input type="file" accept="audio/*" id="music-file" hidden></label>
+        <button class="btn ghost" type="button" id="music-reset">Nhạc mẫu</button>
+      </div>
+    </section>
+
+    <!-- Nội dung chữ -->
+    <section class="panel" data-panel="chu">
+      <h2>Nội dung chữ trên thiệp</h2>
+      <p class="hint">Xuống dòng bằng Enter. Mỗi khối có kích thước cố định như mẫu — chữ dài hơn nhiều so với mẫu có thể bị cắt.</p>
+      <div id="text-groups"></div>
+    </section>
+
+    <!-- Hộp quà -->
+    <section class="panel" data-panel="qua">
+      <h2>Hộp yêu thương (thông tin mừng cưới)</h2>
+      <div id="gift-list"></div>
+      <button class="btn" type="button" id="gift-add">+ Thêm tài khoản</button>
+    </section>
+
+    <!-- Khách mời -->
+    <section class="panel" data-panel="khach">
+      <h2>Khách mời &amp; link riêng</h2>
+      <p class="hint">Mỗi dòng một tên (vd: <i>Anh Tuấn</i>, <i>Chị Lan &amp; gia đình</i>). Mỗi khách có link riêng — thiệp sẽ ghi "Trân trọng kính mời <b>tên khách</b>" và tự điền tên vào form xác nhận. Nhấn <b>Lưu thay đổi</b> để tạo link.</p>
+      <textarea id="guest-input" rows="8" placeholder="Anh Tuấn&#10;Chị Lan &amp; gia đình&#10;Bạn Hoa"></textarea>
+      <div class="guest-tools">
+        <input id="base-url" class="grow" title="Địa chỉ trang thiệp">
+        <button class="btn" type="button" id="copy-all">Sao chép tất cả link</button>
+      </div>
+      <table class="table" id="guest-table"><thead><tr><th>Khách</th><th>Link</th><th>Đã phản hồi</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- Phản hồi -->
+    <section class="panel" data-panel="phanhoi">
+      <h2>Xác nhận tham dự</h2>
+      <div class="stats" id="rsvp-stats"></div>
+      <div class="row-actions"><a class="btn" href="/admin/api/rsvp.csv">Tải về Excel (CSV)</a><button class="btn ghost" type="button" id="reload-feedback">Tải lại</button></div>
+      <table class="table" id="rsvp-table"><thead><tr><th>Thời gian</th><th>Tên</th><th>Tham dự</th><th>Link khách</th><th></th></tr></thead><tbody></tbody></table>
+      <h2>Lời chúc</h2>
+      <div class="row-actions"><a class="btn" href="/admin/api/wishes.csv">Tải về Excel (CSV)</a></div>
+      <div id="wish-list"></div>
+    </section>
+  </main>
+
+  <aside class="preview">
+    <div class="phone"><iframe id="preview" src="/" title="Xem trước thiệp"></iframe></div>
+    <p class="hint center">Xem trước — tự làm mới sau khi lưu</p>
+  </aside>
+</div>
+
+<div id="toast"></div>
+<script src="/admin/assets/admin.js"></script>
+</body>
+</html>

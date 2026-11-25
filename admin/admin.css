@@ -69,13 +69,17 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: #c9b48a
 .text-field.changed textarea { border-color: #d9bf86; background: #fffaf0; }
 
 /* Hộp quà */
-.gift { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr 130px; gap: 10px 14px; }
+.gift { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr 170px; gap: 10px 14px; }
 .gift .field { margin: 0; }
-.gift .qr { grid-row: span 3; grid-column: 3; text-align: center; }
-.gift .qr .box { width: 120px; height: 120px; border: 1px dashed var(--line); border-radius: 8px; background: #faf8f4 center / contain no-repeat; margin: 0 auto 6px;
+.gift .f-noiDung { grid-column: 1 / span 2; }
+.gift .qr { grid-row: 1 / span 4; grid-column: 3; text-align: center; }
+.gift .qr .box { width: 150px; height: 150px; border: 1px dashed var(--line); border-radius: 8px; background: #faf8f4 center / contain no-repeat; margin: 0 auto 6px;
   display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; }
+.gift .qr .box.has { border-style: solid; background-color: #fff; }
+.gift .qr-msg { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.gift .qr-msg.ok { color: #2f7a46; }
 .gift .remove { grid-column: 1 / span 2; justify-self: start; }
-@media (max-width: 640px) { .gift { grid-template-columns: 1fr; } .gift .qr { grid-column: auto; grid-row: auto; } }
+@media (max-width: 640px) { .gift { grid-template-columns: 1fr; } .gift .f-noiDung, .gift .remove { grid-column: auto; } .gift .qr { grid-column: auto; grid-row: auto; } }
 
 /* Khách mời & bảng */
 .guest-tools { display: flex; gap: 8px; margin: 12px 0; }

@@ -132,12 +132,18 @@ Cách sửa:
 
 Khi khách bấm **Hộp yêu thương** trên thiệp, sẽ hiện thông tin chuyển khoản mừng cưới.
 
-- Điền **Tiêu đề** (vd: *Mừng cưới chú rể*), **Ngân hàng**, **Số tài khoản**, **Chủ tài khoản**.
-- Bấm **Ảnh QR** để tải ảnh mã QR. Lấy ảnh QR trong app ngân hàng: *Nhận tiền → Mã QR → Lưu ảnh*.
+- Điền **Tiêu đề** (vd: *Mừng cưới chú rể*), **Số tài khoản**, **Chủ tài khoản**.
+- Ô **Ngân hàng**: gõ vài chữ rồi **chọn trong danh sách gợi ý** (vd: *Vietcombank*, *MBBank*, *Techcombank*). Gõ tắt như *VCB*, *BIDV* cũng được.
+- **Mã QR tự tạo:** chọn đúng ngân hàng và nhập số tài khoản là thiệp tự tạo mã VietQR, quét được bằng mọi app ngân hàng. Bên dưới mã hiện dòng chữ xanh *✓ Mã VietQR tự tạo*. Không cần làm gì thêm.
+  - Nếu hiện *Không nhận ra ngân hàng*, hãy xoá ô Ngân hàng và chọn lại tên trong danh sách gợi ý.
+- **Nội dung chuyển khoản** (không bắt buộc): chữ sẽ tự điền sẵn khi khách quét mã, vd *Mung cuoi Minh Ngoc*. Hệ thống tự bỏ dấu và cắt còn tối đa 25 ký tự.
+- **Muốn dùng ảnh QR của riêng mình** (vd: ví MoMo, hoặc ngân hàng không có trong danh sách): bấm **Tải ảnh QR riêng**. Ảnh tải lên sẽ được dùng thay cho mã tự tạo. Bấm **Dùng QR tự tạo** để quay lại.
 - Tối đa 4 tài khoản. Bấm **+ Thêm tài khoản** hoặc **Xoá tài khoản này**.
 - Nhớ bấm **Lưu thay đổi**.
 
-Khách có thể bấm **Sao chép số tài khoản** ngay trên thiệp để dán vào app ngân hàng.
+Trên thiệp, khách có thể quét mã QR, bấm **Lưu ảnh QR** để quét từ thư viện ảnh trong app ngân hàng, hoặc bấm **Sao chép số tài khoản**.
+
+> 💡 Sau khi lưu, hãy tự mở app ngân hàng **quét thử mã QR** trên thiệp: phải hiện đúng tên chủ tài khoản. Không cần chuyển tiền thật.
 
 > ⚠️ Thiệp mẫu có sẵn **số tài khoản giả**. Nhớ thay bằng số thật, hoặc xoá đi nếu không muốn nhận chuyển khoản.
 

@@ -190,7 +190,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   document.getElementById('gift-list').innerHTML = (C.hopQua || []).map(function (g) {
     return '<div class="gift-item"><h4>' + esc(g.tieuDe) + '</h4>' +
-      (g.qr ? '<img src="' + esc(g.qr) + '" alt="QR" onerror="this.remove()">' : '') +
+      (g.qr ? '<img src="' + esc(g.qr) + '" alt="Mã QR chuyển khoản" onerror="this.nextSibling.remove();this.remove()">' +
+        '<a class="qr-save" href="' + esc(g.qr) + '" download="QR-mung-cuoi.png">Lưu ảnh QR</a>' : '') +
       '<p>' + esc(g.nganHang) + '</p><p class="stk">' + esc(g.soTaiKhoan) + '</p><p>' + esc(g.chuTaiKhoan) + '</p>' +
       (g.soTaiKhoan ? '<button type="button" data-copy="' + esc(g.soTaiKhoan) + '">Sao chép số tài khoản</button>' : '') + '</div>';
   }).join('');

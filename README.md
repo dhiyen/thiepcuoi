@@ -13,7 +13,7 @@ Thiệp cưới một trang, kèm trang quản trị để tự sửa chữ, ả
 - **Thông tin chung:** tiêu đề, mô tả và ảnh xem trước khi gửi link qua Zalo/Messenger; ngày giờ cưới (dùng cho đồng hồ đếm ngược và lịch).
 - **Ảnh & nhạc:** đổi ảnh bìa, ảnh chú rể, ảnh cô dâu, 6 ảnh album và nhạc nền. Ảnh tự thu nhỏ trước khi tải lên.
 - **Nội dung chữ:** sửa tất cả 43 dòng chữ trên thiệp; mỗi dòng có nút "Chữ mẫu" để khôi phục.
-- **Hộp quà:** số tài khoản và ảnh mã QR mừng cưới.
+- **Hộp quà:** chọn ngân hàng + số tài khoản là tự tạo mã VietQR (chuẩn Napas, tạo ngay trên server, không gọi dịch vụ ngoài); vẫn có thể tải ảnh QR riêng.
 - **Khách mời:** nhập mỗi dòng một tên, bấm lưu là có link riêng; nút "Sao chép tất cả link" để gửi hàng loạt.
 - **Xác nhận & lời chúc:** xem ai tham dự hay không, đọc lời chúc, tải về file Excel (CSV).
 
@@ -86,7 +86,7 @@ docker run --rm -v thiep-cuoi_thiep-data:/data -v "$PWD":/backup alpine sh -c "t
 # Xem log
 docker compose logs -f thiep-cuoi
 
-# Kiểm thử tự động (31 bài, chạy trên dữ liệu tạm; cần Node 20+)
+# Kiểm thử tự động (39 bài, chạy trên dữ liệu tạm; cần Node 20+)
 npm install && npm test
 ```
 
@@ -102,6 +102,8 @@ server.js                 Máy chủ Express: dựng thiệp, API xác nhận/l�
 views/invitation.html     Khung thiệp ({{t:t01}} = ô chữ, {{img:anh-bia}} = ô ảnh)
 defaults/config.json      Nội dung mẫu ban đầu
 defaults/fields.json      Tên hiển thị của từng ô chữ/ô ảnh trong trang quản trị
+defaults/banks.json       Danh sách ngân hàng + mã BIN (Napas) để tạo VietQR
+lib/vietqr.js             Tạo mã VietQR
 public/                   CSS, font, ảnh trang trí, JS của thiệp
 admin/                    Giao diện trang quản trị
 /app/data (volume)        config.json, rsvp.json, wishes.json, uploads/

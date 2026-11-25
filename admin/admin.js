@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var cfg, fields, defaults, rsvps = [], wishes = [], dirty = false;
+  var cfg, fields, defaults, banks = [], rsvps = [], wishes = [], dirty = false;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -152,21 +152,47 @@
   });
 
   /* ---------- Hộp quà ---------- */
+  // Nhận ra ngân hàng từ tên nhập vào (giống server): tên ngắn, mã viết tắt hoặc tên đầy đủ
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function findBank(name) {
+    var n = norm(name); if (!n) return null;
+    return banks.filter(function (b) { return norm(b.ten) === n || norm(b.code) === n || norm(b.tenDay) === n; })[0] || null;
+  }
+  function qrState(g) {
+    if (g.qr) return { src: g.qr, msg: 'Đang dùng ảnh QR bạn tải lên.' };
+    var acc = String(g.soTaiKhoan || '').replace(/[\s.\-]/g, '');
+    if (!findBank(g.nganHang)) return { msg: g.nganHang ? 'Không nhận ra ngân hàng — hãy chọn tên trong danh sách gợi ý, hoặc tải ảnh QR riêng.' : 'Chọn ngân hàng và nhập số tài khoản để tự tạo mã QR.' };
+    if (!/^[0-9A-Za-z]{4,19}$/.test(acc)) return { msg: 'Nhập số tài khoản để tự tạo mã QR.' };
+    return { auto: true, msg: '✓ Mã VietQR tự tạo — quét được bằng mọi app ngân hàng.',
+      src: ('/admin/api/qr.png?nh=' + encodeURIComponent(g.nganHang) + '&stk=' + encodeURIComponent(acc) + '&nd=' + encodeURIComponent(g.noiDung || '')).replace(/'/g, '%27') };
+  }
+  function qrHtml(g) {
+    var st = qrState(g);
+    return '<div class="box' + (st.src ? ' has' : '') + '" style="' + (st.src ? 'background-image:url(\'' + esc(st.src) + '\')' : '') + '">' + (st.src ? '' : 'Chưa có QR') + '</div>' +
+      '<p class="qr-msg' + (st.auto ? ' ok' : '') + '">' + esc(st.msg) + '</p>' +
+      '<label class="btn small ghost">' + (g.qr ? 'Đổi ảnh QR' : 'Tải ảnh QR riêng') + '<input type="file" accept="image/*" hidden></label>' +
+      (g.qr ? ' <button class="btn small ghost" type="button" data-qr-remove>Dùng QR tự tạo</button>' : '');
+  }
   function renderGifts() {
+    $('#bank-list').innerHTML = banks.map(function (b) { return '<option value="' + esc(b.ten) + '">' + esc(b.tenDay) + '</option>'; }).join('');
     $('#gift-list').innerHTML = cfg.hopQua.map(function (g, i) {
-      var f = function (k, label) { return '<label class="field"><span>' + label + '</span><input data-k="' + k + '" value="' + esc(g[k]) + '"></label>'; };
+      var f = function (k, label, extra) { return '<label class="field f-' + k + '"><span>' + label + '</span><input data-k="' + k + '" value="' + esc(g[k]) + '"' + (extra || '') + '></label>'; };
       return '<div class="gift" data-i="' + i + '">' +
-        f('tieuDe', 'Tiêu đề') + f('nganHang', 'Ngân hàng') + f('soTaiKhoan', 'Số tài khoản') + f('chuTaiKhoan', 'Chủ tài khoản') +
-        '<div class="qr"><div class="box" style="' + (g.qr ? 'background-image:url(\'' + esc(g.qr) + '\')' : '') + '">' + (g.qr ? '' : 'Chưa có QR') + '</div>' +
-        '<label class="btn small">Ảnh QR<input type="file" accept="image/*" hidden></label>' +
-        (g.qr ? ' <button class="btn small ghost" type="button" data-qr-remove>Xoá</button>' : '') + '</div>' +
+        f('tieuDe', 'Tiêu đề') + f('nganHang', 'Ngân hàng', ' list="bank-list" placeholder="Gõ để chọn, ví dụ: Vietcombank" autocomplete="off"') +
+        f('soTaiKhoan', 'Số tài khoản', ' inputmode="numeric"') + f('chuTaiKhoan', 'Chủ tài khoản') +
+        f('noiDung', 'Nội dung chuyển khoản (không bắt buộc, tự bỏ dấu, tối đa 25 ký tự)', ' maxlength="40" placeholder="Mung cuoi Minh Ngoc"') +
+        '<div class="qr">' + qrHtml(g) + '</div>' +
         '<button class="btn small danger remove" type="button" data-remove>Xoá tài khoản này</button></div>';
     }).join('') || '<p class="empty">Chưa có tài khoản nào.</p>';
     $('#gift-add').style.display = cfg.hopQua.length >= 4 ? 'none' : '';
   }
+  var qrTimer;
   $('#gift-list').addEventListener('input', function (e) {
     var box = e.target.closest('.gift'); if (!box || !e.target.dataset.k) return;
-    cfg.hopQua[+box.dataset.i][e.target.dataset.k] = e.target.value; setDirty(true);
+    var g = cfg.hopQua[+box.dataset.i];
+    g[e.target.dataset.k] = e.target.value; setDirty(true);
+    clearTimeout(qrTimer);
+    qrTimer = setTimeout(function () { $('.qr', box).innerHTML = qrHtml(g); }, 350);
   });
   $('#gift-list').addEventListener('click', function (e) {
     var box = e.target.closest('.gift'); if (!box) return;
@@ -181,7 +207,7 @@
       .catch(function (err) { toast(err.message, true); });
   });
   $('#gift-add').addEventListener('click', function () {
-    cfg.hopQua.push({ tieuDe: 'Mừng cưới', nganHang: '', soTaiKhoan: '', chuTaiKhoan: '', qr: '' }); renderGifts(); setDirty(true);
+    cfg.hopQua.push({ tieuDe: 'Mừng cưới', nganHang: '', soTaiKhoan: '', chuTaiKhoan: '', noiDung: '', qr: '' }); renderGifts(); setDirty(true);
   });
 
   /* ---------- Khách mời ---------- */
@@ -272,7 +298,7 @@
 
   /* ---------- Khởi động ---------- */
   api('GET', '/config').then(function (j) {
-    cfg = j.config; fields = j.fields; defaults = j.defaults;
+    cfg = j.config; fields = j.fields; defaults = j.defaults; banks = j.banks || [];
     renderAll(); setDirty(false); loadFeedback();
     (j.warnings || []).forEach(function (w) {
       var b = document.createElement('div'); b.className = 'warn-banner'; b.textContent = '⚠ ' + w;

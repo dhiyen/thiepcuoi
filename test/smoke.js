@@ -81,6 +81,10 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   cfg.thoiGianCuoi = '2027-03-08T10:30';
   cfg.khachMoi = [{ ten: 'Anh Tuấn' }, { ten: 'Anh Tuấn' }];
   cfg.images['anh-bia'] = '/../../etc/passwd';
+  cfg.hopQua = [
+    { tieuDe: 'A', nganHang: 'VCB', soTaiKhoan: '0123 456 789', chuTaiKhoan: 'X', noiDung: 'Mừng cưới Huy & Thảo!', qr: '' },
+    { tieuDe: 'B', nganHang: 'Ngân hàng lạ', soTaiKhoan: '123456', chuTaiKhoan: 'Y', qr: '' },
+  ];
   r = await fetch(BASE + '/admin/api/config', { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
   const saved = (await r.json()).config;
   check('Lưu cấu hình', r.status === 200);
@@ -92,6 +96,17 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   html = await (await fetch(BASE + '/m/anh-tuan')).text();
   check('Link khách hiện tên', html.includes('Trân trọng kính mời Anh Tuấn'));
   check('Nội dung đã sửa hiện trên thiệp', html.includes('Huy &amp; Thảo'));
+  check('QR tự tạo khi nhận ra ngân hàng', /"qr":"\/qr\/0\.png\?v=[0-9a-f]+"/.test(html));
+  check('Không tạo QR khi không nhận ra ngân hàng', /"tieuDe":"B"[^}]*"qr":""/.test(html));
+  check('Nội dung chuyển khoản được bỏ dấu', saved.hopQua[0].noiDung === 'Mung cuoi Huy Thao', saved.hopQua[0].noiDung);
+  const vq = require('../lib/vietqr');
+  check('Mã VietQR đúng chuẩn (CRC + BIN Vietcombank)', vq.crc16('123456789') === '29B1' &&
+    vq.payloadFor(saved.hopQua[0]).startsWith('00020101021138540010A00000072701240006970436011001234567890208QRIBFTTA'));
+  r = await fetch(BASE + '/qr/0.png');
+  check('Ảnh QR công khai là PNG', r.status === 200 && r.headers.get('content-type') === 'image/png' && (await r.arrayBuffer()).byteLength > 500);
+  check('QR của tài khoản không hợp lệ → 404', (await fetch(BASE + '/qr/1.png')).status === 404 && (await fetch(BASE + '/qr/9.png')).status === 404);
+  check('Xem trước QR trong quản trị', (await fetch(BASE + '/admin/api/qr.png?nh=MBBank&stk=0001234567', { headers: auth })).status === 200);
+  check('Xem trước QR cần đăng nhập', (await fetch(BASE + '/admin/api/qr.png?nh=MBBank&stk=0001234567')).status === 401);
   check('Link khách không tồn tại → về trang chủ', (await fetch(BASE + '/m/khong-co', { redirect: 'manual' })).status === 302);
 
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

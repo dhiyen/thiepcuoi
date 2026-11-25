@@ -4,6 +4,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const vietqr = require('./lib/vietqr');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -87,7 +88,13 @@ function renderInvitation(req, guestName) {
   const title = ten ? fill(c.tieuDeCoTen || c.tieuDeTrang, ten) : c.tieuDeTrang;
   const ogSlot = c.images[c.anhChiaSe] || c.images['anh-bia'];
   const pub = {
-    thoiGianCuoi: c.thoiGianCuoi, nhacNen: c.nhacNen, hopQua: c.hopQua, khach: ten,
+    thoiGianCuoi: c.thoiGianCuoi, nhacNen: c.nhacNen, khach: ten,
+    hopQua: c.hopQua.map((g, i) => {
+      // Ảnh QR tự tải lên được ưu tiên; nếu không có thì tự tạo VietQR từ ngân hàng + số tài khoản
+      const payload = g.qr ? '' : vietqr.payloadFor(g);
+      const qr = g.qr || (payload ? `/qr/${i}.png?v=${crypto.createHash('sha1').update(payload).digest('hex').slice(0, 10)}` : '');
+      return { tieuDe: g.tieuDe, nganHang: g.nganHang, soTaiKhoan: g.soTaiKhoan, chuTaiKhoan: g.chuTaiKhoan, qr };
+    }),
   };
   // Thoát "<" để JSON nhúng trong <script> không thể đóng thẻ sớm
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
@@ -129,6 +136,16 @@ app.get('/m/:slug', (req, res) => {
   res.type('html').send(renderInvitation(req, g.ten));
 });
 app.get('/healthz', (req, res) => res.send('ok'));
+
+/* ---------- Mã VietQR tự tạo cho hộp quà ---------- */
+async function sendQr(res, payload, cache) {
+  if (!payload) return res.status(404).type('text').send('Chưa đủ thông tin để tạo mã QR.');
+  res.set('Cache-Control', cache).type('png').send(await vietqr.pngFor(payload));
+}
+app.get('/qr/:i.png', (req, res, next) => {
+  const g = loadConfig().hopQua[Number(req.params.i)];
+  sendQr(res, g && !g.qr ? vietqr.payloadFor(g) : '', 'public, max-age=3600').catch(next);
+});
 
 /* ---------- API công khai: RSVP & lời chúc ---------- */
 const hits = new Map();
@@ -287,6 +304,7 @@ admin.use('/assets', express.static(path.join(__dirname, 'admin')));
 
 admin.get('/api/config', (req, res) => res.json({
   config: loadConfig(), fields: FIELDS, defaults: DEFAULT_CONFIG,
+  banks: vietqr.BANKS.map((b) => ({ ten: b.ten, code: b.code, tenDay: b.tenDay })),
   warnings: WEAK_PASSWORD ? ['Mật khẩu quản trị đang quá yếu. Hãy đổi ADMIN_PASSWORD trong file .env (ít nhất 8 ký tự, có chữ và số) rồi chạy lại: docker compose up -d'] : [],
 }));
 
@@ -312,7 +330,7 @@ admin.put('/api/config', express.json({ limit: '1mb' }), (req, res) => {
     images, texts,
     hopQua: (Array.isArray(b.hopQua) ? b.hopQua : cur.hopQua).slice(0, 4).map((g) => ({
       tieuDe: clip(g.tieuDe, 80), nganHang: clip(g.nganHang, 80), soTaiKhoan: clip(g.soTaiKhoan, 40),
-      chuTaiKhoan: clip(g.chuTaiKhoan, 80), qr: isAsset(g.qr) ? g.qr : '',
+      chuTaiKhoan: clip(g.chuTaiKhoan, 80), noiDung: vietqr.cleanInfo(g.noiDung), qr: isAsset(g.qr) ? g.qr : '',
     })),
     khachMoi: normalizeGuests(b.khachMoi ?? cur.khachMoi).slice(0, 2000),
   };
@@ -327,6 +345,11 @@ admin.post('/api/reset', (req, res) => {
   writeJson('config.json', next);
   cleanupUploads(next);
   res.json({ ok: true, config: next });
+});
+
+// Xem trước mã QR trong trang quản trị khi chưa bấm lưu
+admin.get('/api/qr.png', (req, res, next) => {
+  sendQr(res, vietqr.payloadFor({ nganHang: req.query.nh, soTaiKhoan: req.query.stk, noiDung: req.query.nd }), 'no-store').catch(next);
 });
 
 const ALLOWED = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'audio/mpeg': '.mp3', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/ogg': '.ogg', 'audio/wav': '.wav' };

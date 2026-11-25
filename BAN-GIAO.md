@@ -55,7 +55,7 @@ Mở cổng 80 và 443, rồi chạy `docker compose --profile https up -d --bui
    - **Thông tin chung:** tiêu đề khi gửi link, ngày giờ cưới.
    - **Ảnh & nhạc:** bấm "Đổi ảnh" để chọn ảnh từ máy hoặc điện thoại.
    - **Nội dung chữ:** tên cô dâu chú rể, bố mẹ, địa chỉ, lời nhắn.
-   - **Hộp quà:** số tài khoản và ảnh QR.
+   - **Hộp quà:** chọn ngân hàng, nhập số tài khoản là thiệp tự tạo mã VietQR (hoặc tải ảnh QR riêng).
 3. Bấm **Lưu thay đổi** (hoặc `Ctrl+S`). Khung điện thoại bên phải hiện ngay kết quả.
 4. Tab **Khách mời:** nhập mỗi dòng một tên rồi lưu. Bấm "Sao chép" để lấy link riêng gửi qua Zalo/Messenger.
 5. Tab **Xác nhận & lời chúc:** xem ai tham dự, đọc lời chúc, tải file Excel.

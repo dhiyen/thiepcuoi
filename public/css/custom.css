@@ -50,7 +50,8 @@ body { background: #f4efe6; font-family: Inter, Arial, sans-serif; -webkit-font-
 #gift-modal h3 { margin: 0 0 16px; font-weight: 400; font-size: 24px; }
 .gift-item { border-top: 1px solid #eee3cc; padding: 16px 0; }
 .gift-item h4 { margin: 0 0 8px; font-weight: 400; font-size: 18px; }
-.gift-item img { width: 180px; height: 180px; object-fit: contain; display: block; margin: 0 auto 8px; }
+.gift-item img { width: 200px; height: 200px; object-fit: contain; display: block; margin: 0 auto 4px; }
+.gift-item .qr-save { display: inline-block; margin: 0 0 8px; font: 600 11px Montserrat, sans-serif; color: #8a7a55; text-decoration: underline; }
 .gift-item p { margin: 2px 0; font-size: 14px; }
 .gift-item .stk { font-size: 20px; letter-spacing: 1px; color: #5c5440; }
 .gift-item button { margin-top: 10px; padding: 8px 18px; border: 0; border-radius: 999px; background: #eadcbe; color: #5c5440; font: 600 12px Montserrat, sans-serif; cursor: pointer; }

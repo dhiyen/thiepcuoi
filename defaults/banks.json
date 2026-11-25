@@ -1,0 +1,290 @@
+[
+ {
+  "bin": "970415",
+  "code": "ICB",
+  "ten": "VietinBank",
+  "tenDay": "Ngân hàng TMCP Công thương Việt Nam"
+ },
+ {
+  "bin": "970436",
+  "code": "VCB",
+  "ten": "Vietcombank",
+  "tenDay": "Ngân hàng TMCP Ngoại Thương Việt Nam"
+ },
+ {
+  "bin": "970418",
+  "code": "BIDV",
+  "ten": "BIDV",
+  "tenDay": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam"
+ },
+ {
+  "bin": "970405",
+  "code": "VBA",
+  "ten": "Agribank",
+  "tenDay": "Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam"
+ },
+ {
+  "bin": "970448",
+  "code": "OCB",
+  "ten": "OCB",
+  "tenDay": "Ngân hàng TMCP Phương Đông"
+ },
+ {
+  "bin": "970422",
+  "code": "MB",
+  "ten": "MBBank",
+  "tenDay": "Ngân hàng TMCP Quân đội"
+ },
+ {
+  "bin": "970407",
+  "code": "TCB",
+  "ten": "Techcombank",
+  "tenDay": "Ngân hàng TMCP Kỹ thương Việt Nam"
+ },
+ {
+  "bin": "970416",
+  "code": "ACB",
+  "ten": "ACB",
+  "tenDay": "Ngân hàng TMCP Á Châu"
+ },
+ {
+  "bin": "970432",
+  "code": "VPB",
+  "ten": "VPBank",
+  "tenDay": "Ngân hàng TMCP Việt Nam Thịnh Vượng"
+ },
+ {
+  "bin": "970423",
+  "code": "TPB",
+  "ten": "TPBank",
+  "tenDay": "Ngân hàng TMCP Tiên Phong"
+ },
+ {
+  "bin": "970403",
+  "code": "STB",
+  "ten": "Sacombank",
+  "tenDay": "Ngân hàng TMCP Sài Gòn Tài Lộc"
+ },
+ {
+  "bin": "970437",
+  "code": "HDB",
+  "ten": "HDBank",
+  "tenDay": "Ngân hàng TMCP Phát triển Thành phố Hồ Chí Minh"
+ },
+ {
+  "bin": "970454",
+  "code": "VCCB",
+  "ten": "VietCapitalBank",
+  "tenDay": "Ngân hàng TMCP Bản Việt"
+ },
+ {
+  "bin": "970429",
+  "code": "SCB",
+  "ten": "SCB",
+  "tenDay": "Ngân hàng TMCP Sài Gòn"
+ },
+ {
+  "bin": "970441",
+  "code": "VIB",
+  "ten": "VIB",
+  "tenDay": "Ngân hàng TMCP Quốc tế Việt Nam"
+ },
+ {
+  "bin": "970443",
+  "code": "SHB",
+  "ten": "SHB",
+  "tenDay": "Ngân hàng TMCP Sài Gòn - Hà Nội"
+ },
+ {
+  "bin": "970431",
+  "code": "EIB",
+  "ten": "Eximbank",
+  "tenDay": "Ngân hàng TMCP Xuất Nhập khẩu Việt Nam"
+ },
+ {
+  "bin": "970426",
+  "code": "MSB",
+  "ten": "MSB",
+  "tenDay": "Ngân hàng TMCP Hàng Hải"
+ },
+ {
+  "bin": "546034",
+  "code": "CAKE",
+  "ten": "CAKE",
+  "tenDay": "TMCP Việt Nam Thịnh Vượng - Ngân hàng số CAKE by VPBank"
+ },
+ {
+  "bin": "546035",
+  "code": "Ubank",
+  "ten": "Ubank",
+  "tenDay": "TMCP Việt Nam Thịnh Vượng - Ngân hàng số Ubank by VPBank"
+ },
+ {
+  "bin": "963388",
+  "code": "TIMO",
+  "ten": "Timo",
+  "tenDay": "Ngân hàng số Timo by Ban Viet Bank (Timo by Ban Viet Bank)"
+ },
+ {
+  "bin": "970400",
+  "code": "SGICB",
+  "ten": "SaigonBank",
+  "tenDay": "Ngân hàng TMCP Sài Gòn Công Thương"
+ },
+ {
+  "bin": "970409",
+  "code": "BAB",
+  "ten": "BacABank",
+  "tenDay": "Ngân hàng TMCP Bắc Á"
+ },
+ {
+  "bin": "971133",
+  "code": "PVDB",
+  "ten": "PVcomBank Pay",
+  "tenDay": "Ngân hàng số PVcomBank"
+ },
+ {
+  "bin": "971025",
+  "code": "momo",
+  "ten": "MoMo",
+  "tenDay": "CTCP Dịch Vụ Di Động Trực Tuyến"
+ },
+ {
+  "bin": "970412",
+  "code": "PVCB",
+  "ten": "PVcomBank",
+  "tenDay": "Ngân hàng TMCP Đại Chúng Việt Nam"
+ },
+ {
+  "bin": "970414",
+  "code": "MBV",
+  "ten": "MBV",
+  "tenDay": "Ngân hàng TNHH MTV Việt Nam Hiện Đại"
+ },
+ {
+  "bin": "970419",
+  "code": "NCB",
+  "ten": "NCB",
+  "tenDay": "Ngân hàng TMCP Quốc Dân"
+ },
+ {
+  "bin": "970424",
+  "code": "SHBVN",
+  "ten": "ShinhanBank",
+  "tenDay": "Ngân hàng TNHH MTV Shinhan Việt Nam"
+ },
+ {
+  "bin": "970425",
+  "code": "ABB",
+  "ten": "ABBANK",
+  "tenDay": "Ngân hàng TMCP An Bình"
+ },
+ {
+  "bin": "970427",
+  "code": "VAB",
+  "ten": "VietABank",
+  "tenDay": "Ngân hàng TMCP Việt Á"
+ },
+ {
+  "bin": "970428",
+  "code": "NAB",
+  "ten": "NamABank",
+  "tenDay": "Ngân hàng TMCP Nam Á"
+ },
+ {
+  "bin": "970430",
+  "code": "PGB",
+  "ten": "PGBank",
+  "tenDay": "Ngân hàng TMCP Thịnh vượng và Phát triển"
+ },
+ {
+  "bin": "970433",
+  "code": "VIETBANK",
+  "ten": "VietBank",
+  "tenDay": "Ngân hàng TMCP Việt Nam Thương Tín"
+ },
+ {
+  "bin": "970438",
+  "code": "BVB",
+  "ten": "BaoVietBank",
+  "tenDay": "Ngân hàng TMCP Bảo Việt"
+ },
+ {
+  "bin": "970440",
+  "code": "SEAB",
+  "ten": "SeABank",
+  "tenDay": "Ngân hàng TMCP Đông Nam Á"
+ },
+ {
+  "bin": "970446",
+  "code": "COOPBANK",
+  "ten": "COOPBANK",
+  "tenDay": "Ngân hàng Hợp tác xã Việt Nam"
+ },
+ {
+  "bin": "970449",
+  "code": "LPB",
+  "ten": "LPBank",
+  "tenDay": "Ngân hàng TMCP Lộc Phát Việt Nam"
+ },
+ {
+  "bin": "970452",
+  "code": "KLB",
+  "ten": "KienLongBank",
+  "tenDay": "Ngân hàng TMCP Kiên Long"
+ },
+ {
+  "bin": "668888",
+  "code": "KBank",
+  "ten": "KBank",
+  "tenDay": "Ngân hàng Đại chúng TNHH Kasikornbank"
+ },
+ {
+  "bin": "971101",
+  "code": "ZALOPAY",
+  "ten": "ZaloPay",
+  "tenDay": "Ví điện tử ZaloPay"
+ },
+ {
+  "bin": "971032",
+  "code": "MVAS",
+  "ten": "MVAS",
+  "tenDay": "Trung tâm Dịch vụ số Mobifone – Chi nhánh Tổng Công ty viễn thông Mobifone"
+ },
+ {
+  "bin": "970434",
+  "code": "IVB",
+  "ten": "IndovinaBank",
+  "tenDay": "Ngân hàng TNHH Indovina"
+ },
+ {
+  "bin": "422589",
+  "code": "CIMB",
+  "ten": "CIMB",
+  "tenDay": "Ngân hàng TNHH MTV CIMB Việt Nam"
+ },
+ {
+  "bin": "970444",
+  "code": "CBB",
+  "ten": "CBBank",
+  "tenDay": "Ngân hàng Thương mại trách nhiệm hữu hạn một thành viên Ngoại thương Công nghệ số (Vietcombank Neo Limited)"
+ },
+ {
+  "bin": "970457",
+  "code": "WVN",
+  "ten": "Woori",
+  "tenDay": "Ngân hàng TNHH MTV Woori Việt Nam"
+ },
+ {
+  "bin": "970462",
+  "code": "KBHN",
+  "ten": "KookminHN",
+  "tenDay": "Ngân hàng Kookmin - Chi nhánh Hà Nội"
+ },
+ {
+  "bin": "970463",
+  "code": "KBHCM",
+  "ten": "KookminHCM",
+  "tenDay": "Ngân hàng Kookmin - Chi nhánh Thành phố Hồ Chí Minh"
+ }
+]

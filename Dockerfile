@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY server.js ./
+COPY lib ./lib
 COPY defaults ./defaults
 COPY views ./views
 COPY public ./public

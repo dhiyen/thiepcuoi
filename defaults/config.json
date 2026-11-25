@@ -68,6 +68,7 @@
       "nganHang": "Vietcombank",
       "soTaiKhoan": "0123456789",
       "chuTaiKhoan": "NGUYEN THANH MINH",
+      "noiDung": "Mung cuoi Minh Ngoc",
       "qr": ""
     },
     {
@@ -75,6 +76,7 @@
       "nganHang": "Techcombank",
       "soTaiKhoan": "9876543210",
       "chuTaiKhoan": "TRAN MY NGOC",
+      "noiDung": "Mung cuoi Minh Ngoc",
       "qr": ""
     }
   ],

@@ -23,8 +23,22 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 /* Lưu trữ JSON đơn giản (ghi nguyên tử: ghi file tạm rồi đổi tên)      */
 /* ------------------------------------------------------------------ */
 const DEFAULT_CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, 'defaults/config.json'), 'utf8'));
-const FIELDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'defaults/fields.json'), 'utf8'));
-const TEMPLATE = fs.readFileSync(path.join(__dirname, 'views/invitation.html'), 'utf8');
+const LAYOUT = fs.readFileSync(path.join(__dirname, 'views/layout.html'), 'utf8');
+
+/* ---------- Mẫu thiệp: mỗi thư mục trong mau/ là một mẫu ---------- */
+// thong-tin.json: tên, kích thước, danh sách ô chữ/ô ảnh/link; mac-dinh.json: nội dung mẫu; view.html: thân thiệp
+const MAU = {};
+for (const id of fs.readdirSync(path.join(__dirname, 'mau')).sort()) {
+  const dir = path.join(__dirname, 'mau', id);
+  if (!fs.existsSync(path.join(dir, 'thong-tin.json'))) continue;
+  const info = JSON.parse(fs.readFileSync(path.join(dir, 'thong-tin.json'), 'utf8'));
+  const macDinh = JSON.parse(fs.readFileSync(path.join(dir, 'mac-dinh.json'), 'utf8'));
+  const view = fs.readFileSync(path.join(dir, 'view.html'), 'utf8');
+  const css = info.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n');
+  MAU[id] = { info, macDinh, page: LAYOUT.replace('{{template_css}}', () => css).replace('{{stage}}', () => view) };
+}
+const MAU_IDS = Object.keys(MAU);
+if (!MAU[DEFAULT_CONFIG.mauThiep]) throw new Error('Thiếu mẫu thiệp mặc định: ' + DEFAULT_CONFIG.mauThiep);
 
 function readJson(name, fallback) {
   try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf8')); }
@@ -36,14 +50,31 @@ function writeJson(name, value) {
   fs.writeFileSync(tmp, JSON.stringify(value, null, 2));
   fs.renameSync(tmp, file);
 }
+
+/** Nội dung riêng của một mẫu (chữ, ảnh, chỉnh ảnh, link, nhạc), gộp với mặc định của mẫu đó. */
+function mauContent(id, saved) {
+  const d = MAU[id].macDinh, s = saved || {};
+  return {
+    texts: { ...d.texts, ...(s.texts || {}) },
+    images: { ...d.images, ...(s.images || {}) },
+    chinhAnh: { ...(s.chinhAnh || {}) },
+    links: { ...d.links, ...(s.links || {}) },
+    nhacNen: s.nhacNen || d.nhacNen,
+    anhChiaSe: MAU[id].info.images.some((i) => i.slot === s.anhChiaSe) ? s.anhChiaSe : d.anhChiaSe,
+  };
+}
 function loadConfig() {
   const saved = readJson('config.json', {});
-  // gộp với mặc định để các trường mới luôn có giá trị
-  return {
-    ...DEFAULT_CONFIG, ...saved,
-    texts: { ...DEFAULT_CONFIG.texts, ...(saved.texts || {}) },
-    images: { ...DEFAULT_CONFIG.images, ...(saved.images || {}) },
-  };
+  const mau = { ...(saved.mau || {}) };
+  // Bản 1.0 lưu chữ/ảnh/nhạc ở ngoài cùng (chỉ có mẫu Modern Heirloom) → chuyển vào mau['modern-heirloom']
+  if (saved.texts || saved.images) {
+    mau['modern-heirloom'] = { texts: saved.texts, images: saved.images, nhacNen: saved.nhacNen, anhChiaSe: saved.anhChiaSe, ...(mau['modern-heirloom'] || {}) };
+  }
+  const { texts, images, nhacNen, anhChiaSe, ...rest } = saved;
+  const c = { ...structuredClone(DEFAULT_CONFIG), ...rest };
+  c.mauThiep = MAU[c.mauThiep] ? c.mauThiep : DEFAULT_CONFIG.mauThiep;
+  c.mau = Object.fromEntries(MAU_IDS.map((id) => [id, mauContent(id, mau[id])]));
+  return c;
 }
 
 /* ------------------------------------------------------------------ */
@@ -79,16 +110,22 @@ function normalizeGuests(list) {
 /* ------------------------------------------------------------------ */
 /* Dựng trang thiệp                                                   */
 /* ------------------------------------------------------------------ */
-function renderInvitation(req, guestName) {
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '#');
+
+/** mauId: chỉ dùng khi quản trị viên xem thử một mẫu khác mẫu đang dùng. */
+function renderInvitation(req, guestName, mauId) {
   const c = loadConfig();
+  const id = MAU[mauId] ? mauId : c.mauThiep;
+  const { info, macDinh, page } = MAU[id];
+  const m = c.mau[id];
   const ten = clip(guestName, 60);
-  const texts = { ...c.texts };
-  if (ten) texts.t03 = fill(c.loiMoiCoTen || 'Trân trọng kính mời {ten}', ten);
+  const texts = { ...m.texts };
+  if (ten) texts[info.khoaLoiMoi] = fill(c.loiMoiCoTen || 'Trân trọng kính mời {ten}', ten);
+  const img = (slot) => m.images[slot] || macDinh.images[slot] || '';
 
   const title = ten ? fill(c.tieuDeCoTen || c.tieuDeTrang, ten) : c.tieuDeTrang;
-  const ogSlot = c.images[c.anhChiaSe] || c.images['anh-bia'];
   const pub = {
-    thoiGianCuoi: c.thoiGianCuoi, nhacNen: c.nhacNen, khach: ten,
+    thoiGianCuoi: c.thoiGianCuoi, nhacNen: m.nhacNen, khach: ten,
     hopQua: c.hopQua.map((g, i) => {
       // Ảnh QR tự tải lên được ưu tiên; nếu không có thì tự tạo VietQR từ ngân hàng + số tài khoản
       const payload = g.qr ? '' : vietqr.payloadFor(g);
@@ -99,16 +136,17 @@ function renderInvitation(req, guestName) {
   // Thoát "<" để JSON nhúng trong <script> không thể đóng thẻ sớm
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
 
-  return TEMPLATE.replace(/\{\{(\w+)(?::([\w-]+))?\}\}/g, (m, kind, key) => {
+  return page.replace(/\{\{(\w+)(?::([\w-]+))?\}\}/g, (all, kind, key) => {
     switch (kind) {
       case 't': return esc(texts[key] ?? '');
-      case 'img': return esc(c.images[key] || DEFAULT_CONFIG.images[key] || '');
+      case 'img': return esc(img(key));
+      case 'u': return esc(safeUrl(m.links[key]));
       case 'title': return esc(title);
       case 'description': return esc(c.moTaChiaSe);
-      case 'og_image': return esc(baseUrl(req) + ogSlot);
+      case 'og_image': return esc(baseUrl(req) + (img(m.anhChiaSe) || img('anh-bia')));
       case 'og_url': return esc(baseUrl(req) + req.originalUrl);
       case 'config_json': return json;
-      default: return m;
+      default: return all;
     }
   });
 }
@@ -129,11 +167,13 @@ app.use((req, res, next) => {
 app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true }));
 
-app.get('/', (req, res) => res.type('html').send(renderInvitation(req, req.query.to)));
+// ?mau=<id>: quản trị viên xem thử mẫu khác (khách không đổi được mẫu)
+const previewMau = (req) => (isLoggedIn(req) ? req.query.mau : undefined);
+app.get('/', (req, res) => res.type('html').send(renderInvitation(req, req.query.to, previewMau(req))));
 app.get('/m/:slug', (req, res) => {
   const g = loadConfig().khachMoi.find((x) => x.slug === req.params.slug);
   if (!g) return res.redirect('/');
-  res.type('html').send(renderInvitation(req, g.ten));
+  res.type('html').send(renderInvitation(req, g.ten, previewMau(req)));
 });
 app.get('/healthz', (req, res) => res.send('ok'));
 
@@ -303,48 +343,79 @@ admin.get('/', (req, res) => res.sendFile(path.join(__dirname, 'admin/index.html
 admin.use('/assets', express.static(path.join(__dirname, 'admin')));
 
 admin.get('/api/config', (req, res) => res.json({
-  config: loadConfig(), fields: FIELDS, defaults: DEFAULT_CONFIG,
+  config: loadConfig(), defaults: DEFAULT_CONFIG,
+  mau: MAU_IDS.map((id) => ({ ...MAU[id].info, macDinh: MAU[id].macDinh })),
   banks: vietqr.BANKS.map((b) => ({ ten: b.ten, code: b.code, tenDay: b.tenDay })),
   warnings: WEAK_PASSWORD ? ['Mật khẩu quản trị đang quá yếu. Hãy đổi ADMIN_PASSWORD trong file .env (ít nhất 8 ký tự, có chữ và số) rồi chạy lại: docker compose up -d'] : [],
 }));
 
-admin.put('/api/config', express.json({ limit: '1mb' }), (req, res) => {
-  const b = req.body || {};
-  const cur = loadConfig();
-  const isAsset = (u) => typeof u === 'string' && (u === '' || /^\/(static|uploads)\/[\w\-./]+$/.test(u)) && !u.includes('..');
-  const texts = {};
-  for (const f of FIELDS.texts) texts[f.key] = String(b.texts?.[f.key] ?? cur.texts[f.key]).slice(0, 3000);
-  const images = {};
-  for (const im of FIELDS.images) {
+const isAsset = (u) => typeof u === 'string' && (u === '' || /^\/(static|uploads)\/[\w\-./]+$/.test(u)) && !u.includes('..');
+const BO_LOC = ['goc', 'trong-treo', 'am-ap', 'mat-lanh', 'co-dien', 'den-trang', 'diu-nhe'];
+/** Thông số chỉnh ảnh (cắt, xoay, lật, bộ lọc) để mở lại và chỉnh tiếp từ ảnh gốc. */
+function cleanEdit(e) {
+  if (!e || typeof e !== 'object' || !isAsset(e.goc) || !e.goc) return null;
+  const n = (v, lo, hi, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+  return {
+    goc: e.goc, cx: n(e.cx, -0.5, 0.5, 0), cy: n(e.cy, -0.5, 0.5, 0), kw: n(e.kw, 0.001, 10, 1),
+    quay: Math.round(n(e.quay, 0, 3, 0)), xoay: n(e.xoay, -45, 45, 0), lat: e.lat === true,
+    loc: BO_LOC.includes(e.loc) ? e.loc : 'goc',
+    sang: n(e.sang, -100, 100, 0), tuongPhan: n(e.tuongPhan, -100, 100, 0), baoHoa: n(e.baoHoa, -100, 100, 0), am: n(e.am, -100, 100, 0),
+  };
+}
+function cleanMau(id, b, cur) {
+  const { info } = MAU[id];
+  b = b && typeof b === 'object' ? b : {};
+  const texts = {}, images = {}, links = {}, chinhAnh = {};
+  for (const f of info.texts) texts[f.key] = String(b.texts?.[f.key] ?? cur.texts[f.key]).slice(0, 3000);
+  for (const im of info.images) {
     const u = b.images?.[im.slot];
     images[im.slot] = isAsset(u) && u ? u : cur.images[im.slot];
+    const e = cleanEdit((b.chinhAnh || cur.chinhAnh)[im.slot]);
+    if (e) chinhAnh[im.slot] = e;
   }
+  for (const l of info.links) {
+    const v = clip(b.links?.[l.key] ?? cur.links[l.key], 1000);
+    links[l.key] = v === '' || /^https?:\/\//i.test(v) ? v : cur.links[l.key];
+  }
+  return {
+    texts, images, chinhAnh, links,
+    nhacNen: isAsset(b.nhacNen) && b.nhacNen ? b.nhacNen : cur.nhacNen,
+    anhChiaSe: info.images.some((i) => i.slot === b.anhChiaSe) ? b.anhChiaSe : cur.anhChiaSe,
+  };
+}
+
+admin.put('/api/config', express.json({ limit: '2mb' }), (req, res) => {
+  const b = req.body || {};
+  const cur = loadConfig();
   const next = {
+    mauThiep: MAU[b.mauThiep] ? b.mauThiep : cur.mauThiep,
     tieuDeTrang: clip(b.tieuDeTrang ?? cur.tieuDeTrang, 200),
     tieuDeCoTen: clip(b.tieuDeCoTen ?? cur.tieuDeCoTen, 200),
     moTaChiaSe: clip(b.moTaChiaSe ?? cur.moTaChiaSe, 500),
     loiMoiCoTen: clip(b.loiMoiCoTen ?? cur.loiMoiCoTen, 200),
     thoiGianCuoi: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(b.thoiGianCuoi) ? b.thoiGianCuoi : cur.thoiGianCuoi,
-    nhacNen: isAsset(b.nhacNen) && b.nhacNen ? b.nhacNen : cur.nhacNen,
-    anhChiaSe: FIELDS.images.some((i) => i.slot === b.anhChiaSe) ? b.anhChiaSe : cur.anhChiaSe,
-    images, texts,
     hopQua: (Array.isArray(b.hopQua) ? b.hopQua : cur.hopQua).slice(0, 4).map((g) => ({
       tieuDe: clip(g.tieuDe, 80), nganHang: clip(g.nganHang, 80), soTaiKhoan: clip(g.soTaiKhoan, 40),
       chuTaiKhoan: clip(g.chuTaiKhoan, 80), noiDung: vietqr.cleanInfo(g.noiDung), qr: isAsset(g.qr) ? g.qr : '',
     })),
     khachMoi: normalizeGuests(b.khachMoi ?? cur.khachMoi).slice(0, 2000),
+    mau: Object.fromEntries(MAU_IDS.map((id) => [id, cleanMau(id, b.mau?.[id], cur.mau[id])])),
   };
   writeJson('config.json', next);
   cleanupUploads(next);
-  res.json({ ok: true, config: next });
+  res.json({ ok: true, config: loadConfig() });
 });
 
+// Khôi phục nội dung mẫu: thông tin chung + chữ/ảnh/nhạc của mẫu đang dùng. Giữ khách mời và nội dung các mẫu khác.
 admin.post('/api/reset', (req, res) => {
   const cur = loadConfig();
-  const next = { ...structuredClone(DEFAULT_CONFIG), khachMoi: cur.khachMoi };
+  const next = {
+    ...structuredClone(DEFAULT_CONFIG), mauThiep: cur.mauThiep, khachMoi: cur.khachMoi,
+    mau: { ...cur.mau, [cur.mauThiep]: mauContent(cur.mauThiep, {}) },
+  };
   writeJson('config.json', next);
   cleanupUploads(next);
-  res.json({ ok: true, config: next });
+  res.json({ ok: true, config: loadConfig() });
 });
 
 // Xem trước mã QR trong trang quản trị khi chưa bấm lưu

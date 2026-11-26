@@ -52,8 +52,9 @@ Mở cổng 80 và 443, rồi chạy `docker compose --profile https up -d --bui
 
 1. Vào `/admin` và đăng nhập. Máy sẽ nhớ đăng nhập 30 ngày.
 2. Sửa ở các tab:
+   - **Mẫu thiệp:** chọn *Be vàng thanh lịch* hoặc *Đỏ rượu vang* (mỗi mẫu lưu nội dung riêng).
    - **Thông tin chung:** tiêu đề khi gửi link, ngày giờ cưới.
-   - **Ảnh & nhạc:** bấm "Đổi ảnh" để chọn ảnh từ máy hoặc điện thoại.
+   - **Ảnh & nhạc:** bấm "Đổi ảnh" để chọn ảnh, rồi cắt/xoay/lọc màu ngay trên web; bấm vào ảnh để chỉnh lại (luôn từ ảnh gốc, không giảm chất lượng).
    - **Nội dung chữ:** tên cô dâu chú rể, bố mẹ, địa chỉ, lời nhắn.
    - **Hộp quà:** chọn ngân hàng, nhập số tài khoản là thiệp tự tạo mã VietQR (hoặc tải ảnh QR riêng).
 3. Bấm **Lưu thay đổi** (hoặc `Ctrl+S`). Khung điện thoại bên phải hiện ngay kết quả.
@@ -100,7 +101,8 @@ Nên sao lưu trước mỗi lần cập nhật, và định kỳ trong thời g
 
 ## 6. Giới hạn đã biết
 
-- Album cố định 6 ảnh, theo bố cục mẫu.
+- Số ô ảnh và bố cục cố định theo từng mẫu (mẫu 1: album 6 ảnh; mẫu 2: album 7 ảnh + trình chiếu 5 ảnh).
+- Ảnh HEIC (iPhone) chỉ mở được trong trình chỉnh ảnh khi chọn từ điện thoại; trên máy tính hãy dùng JPG/PNG/WebP.
 - Dữ liệu lưu dạng file JSON, đủ cho vài nghìn khách. Không dùng cho nhiều thiệp cùng lúc.
 - Mỗi cài đặt phục vụ **một** thiệp và **một** tài khoản quản trị.
 - Nhạc nền chỉ phát sau khi khách chạm vào trang lần đầu (giới hạn của trình duyệt, áp dụng cho mọi web).
@@ -111,7 +113,7 @@ Nên sao lưu trước mỗi lần cập nhật, và định kỳ trong thời g
 
 - [ ] Đã đổi `ADMIN_PASSWORD` sang mật khẩu mạnh, không còn dải cảnh báo vàng trong trang quản trị
 - [ ] `PUBLIC_URL` đúng địa chỉ thật; gửi thử link vào Zalo thấy ảnh xem trước
-- [ ] Đã thay ảnh, chữ, ngày giờ, tài khoản mừng cưới bằng thông tin thật
+- [ ] Đã chọn mẫu thiệp; đã thay ảnh, chữ, ngày giờ, tài khoản mừng cưới (và link bản đồ nếu dùng mẫu Đỏ rượu vang) bằng thông tin thật
 - [ ] Gửi thử 1 xác nhận tham dự và 1 lời chúc, thấy hiện trong tab "Xác nhận & lời chúc", rồi xoá đi
 - [ ] Mở thiệp trên điện thoại (iPhone và Android): ảnh, nhạc, nút bấm đều hoạt động
 - [ ] Đã chạy thử lệnh sao lưu, có file `.tgz`

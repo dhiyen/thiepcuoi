@@ -1,6 +1,6 @@
 {
   "name": "thiep-cuoi-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Thiệp cưới online tự host — sửa chữ, ảnh, nhạc qua trang quản trị; link mời riêng cho từng khách.",
   "main": "server.js",

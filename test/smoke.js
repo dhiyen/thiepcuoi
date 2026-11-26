@@ -12,6 +12,8 @@ const PORT = 3900 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PASSWORD = 'Smoke-Test-123';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thiep-test-'));
+// Dữ liệu kiểu bản 1.0 (chữ/ảnh ở ngoài cùng) để kiểm tra tự chuyển đổi
+fs.writeFileSync(path.join(dataDir, 'config.json'), JSON.stringify({ texts: { t43: 'Cảm ơn bản cũ' }, images: {} }));
 
 let passed = 0, failed = 0;
 function check(name, cond, extra) {
@@ -47,6 +49,8 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   check('GET / trả 200', r.status === 200);
   check('Không còn ô {{...}} chưa điền', !/\{\{\w+(:[\w-]+)?\}\}/.test(html), html.match(/\{\{\w+(:[\w-]+)?\}\}/)?.[0]);
   check('Có cấu hình nhúng', html.includes('window.CAU_HINH = {'));
+  check('Dữ liệu bản 1.0 được chuyển sang mẫu 1', html.includes('Cảm ơn bản cũ'));
+  check('Khách không xem được mẫu khác bằng ?mau=', !(await (await fetch(BASE + '/?mau=do-ruou-vang')).text()).includes('data-slider'));
   r = await fetch(BASE + '/?to=' + encodeURIComponent('<script>alert(1)</script>'));
   html = await r.text();
   check('Tên khách độc hại bị thoát HTML', !html.includes('<script>alert(1)') && html.includes('&lt;script&gt;'));
@@ -75,12 +79,14 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   console.log('API quản trị');
   r = await fetch(BASE + '/admin/api/config', { headers: auth });
   const j = await r.json();
-  check('Đọc cấu hình', r.status === 200 && j.config && j.fields.texts.length === 43 && j.fields.images.length === 9, { status: r.status });
+  const tpl = Object.fromEntries((j.mau || []).map((m) => [m.id, m]));
+  check('Đọc cấu hình: 2 mẫu thiệp', r.status === 200 && tpl['modern-heirloom']?.texts.length === 43 && tpl['modern-heirloom'].images.length === 9 &&
+    tpl['do-ruou-vang']?.texts.length === 44 && tpl['do-ruou-vang'].images.length === 18 && tpl['do-ruou-vang'].images.every((i) => i.tiLe > 0), { status: r.status });
   const cfg = j.config;
-  cfg.texts.t05 = 'Huy & Thảo';
+  cfg.mau['modern-heirloom'].texts.t05 = 'Huy & Thảo';
   cfg.thoiGianCuoi = '2027-03-08T10:30';
   cfg.khachMoi = [{ ten: 'Anh Tuấn' }, { ten: 'Anh Tuấn' }];
-  cfg.images['anh-bia'] = '/../../etc/passwd';
+  cfg.mau['modern-heirloom'].images['anh-bia'] = '/../../etc/passwd';
   cfg.hopQua = [
     { tieuDe: 'A', nganHang: 'VCB', soTaiKhoan: '0123 456 789', chuTaiKhoan: 'X', noiDung: 'Mừng cưới Huy & Thảo!', qr: '' },
     { tieuDe: 'B', nganHang: 'Ngân hàng lạ', soTaiKhoan: '123456', chuTaiKhoan: 'Y', qr: '' },
@@ -89,7 +95,7 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   const saved = (await r.json()).config;
   check('Lưu cấu hình', r.status === 200);
   check('Khách trùng tên có link khác nhau', saved.khachMoi.map((g) => g.slug).join() === 'anh-tuan,anh-tuan-2', saved.khachMoi);
-  check('Đường dẫn ảnh độc hại bị bỏ qua', saved.images['anh-bia'].startsWith('/static/'), saved.images['anh-bia']);
+  check('Đường dẫn ảnh độc hại bị bỏ qua', saved.mau['modern-heirloom'].images['anh-bia'].startsWith('/static/'), saved.mau['modern-heirloom'].images['anh-bia']);
   r = await fetch(BASE + '/admin/api/config', { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: '{}' });
   check('Lưu từ trang web khác → 403', r.status === 403);
 
@@ -108,6 +114,34 @@ const form = (url, obj, headers = {}) => fetch(BASE + url, { method: 'POST', red
   check('Xem trước QR trong quản trị', (await fetch(BASE + '/admin/api/qr.png?nh=MBBank&stk=0001234567', { headers: auth })).status === 200);
   check('Xem trước QR cần đăng nhập', (await fetch(BASE + '/admin/api/qr.png?nh=MBBank&stk=0001234567')).status === 401);
   check('Link khách không tồn tại → về trang chủ', (await fetch(BASE + '/m/khong-co', { redirect: 'manual' })).status === 302);
+
+  console.log('Mẫu thiệp & chỉnh ảnh');
+  html = await (await fetch(BASE + '/?mau=do-ruou-vang', { headers: auth })).text();
+  check('Quản trị xem thử mẫu khác bằng ?mau=', html.includes('data-slider') && !/\{\{\w+(:[\w-]+)?\}\}/.test(html));
+  const c2 = (await (await fetch(BASE + '/admin/api/config', { headers: auth })).json()).config;
+  c2.mauThiep = 'do-ruou-vang';
+  const m2 = c2.mau['do-ruou-vang'];
+  m2.links['ban-do-1'] = 'javascript:alert(1)';
+  m2.links['ban-do-2'] = 'https://maps.app.goo.gl/abc?x=1&y=2';
+  m2.images['co-dau'] = '/uploads/anh-cat.jpg';
+  m2.chinhAnh = { 'co-dau': { goc: '/uploads/anh-goc.jpg', cx: 0.1, cy: -0.2, kw: 0.5, quay: 1, xoay: 12.5, lat: true, loc: 'am-ap', sang: 10, tuongPhan: 999, baoHoa: 0, am: -20 },
+    'chu-re': { goc: 'https://evil.example/x.jpg', kw: 1 } };
+  r = await fetch(BASE + '/admin/api/config', { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(c2) });
+  const s2 = (await r.json()).config, e2 = s2.mau['do-ruou-vang'];
+  check('Đổi sang mẫu 2', r.status === 200 && s2.mauThiep === 'do-ruou-vang');
+  check('Nội dung mẫu 1 vẫn giữ khi đổi mẫu', s2.mau['modern-heirloom'].texts.t05 === 'Huy & Thảo');
+  check('Lưu thông số chỉnh ảnh (giới hạn giá trị)', e2.chinhAnh['co-dau']?.goc === '/uploads/anh-goc.jpg' && e2.chinhAnh['co-dau'].tuongPhan === 100 && e2.chinhAnh['co-dau'].lat === true, e2.chinhAnh['co-dau']);
+  check('Bỏ ảnh gốc từ trang ngoài', !e2.chinhAnh['chu-re']);
+  check('Link bản đồ javascript: bị chặn', e2.links['ban-do-1'].startsWith('https://www.google.com/maps'), e2.links['ban-do-1']);
+  html = await (await fetch(BASE + '/m/anh-tuan')).text();
+  check('Khách thấy mẫu 2 kèm tên', html.includes('data-slider') && html.includes('Trân trọng kính mời Anh Tuấn'));
+  check('Ảnh đã cắt hiện trên thiệp', html.includes('src="/uploads/anh-cat.jpg"') || html.includes('url(&quot;/uploads/anh-cat.jpg&quot;)'));
+  check('Link bản đồ được thoát HTML', html.includes('href="https://maps.app.goo.gl/abc?x=1&amp;y=2"'));
+  r = await fetch(BASE + '/admin/api/reset', { method: 'POST', headers: auth });
+  const s3 = (await r.json()).config;
+  check('Khôi phục chỉ áp dụng cho mẫu đang dùng', s3.mauThiep === 'do-ruou-vang' && !s3.mau['do-ruou-vang'].chinhAnh['co-dau'] && s3.mau['modern-heirloom'].texts.t05 === 'Huy & Thảo');
+  c2.mauThiep = 'modern-heirloom';
+  await fetch(BASE + '/admin/api/config', { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ mauThiep: 'modern-heirloom' }) });
 
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   let fd = new FormData(); fd.append('file', new Blob([png], { type: 'image/png' }), 'a.png');

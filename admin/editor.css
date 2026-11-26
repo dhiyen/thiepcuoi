@@ -1,0 +1,44 @@
+/* Trình chỉnh ảnh (nền tối, toàn màn hình như TikTok/Facebook) */
+.ie-overlay { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; background: #111; color: #eee;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+.ie-overlay.open { display: flex; }
+.ie-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #2a2a2a; }
+.ie-title { font-weight: 600; text-align: center; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ie-btn { border: 1px solid #3a3a3a; background: #1e1e1e; color: #eee; padding: 8px 14px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+.ie-btn:hover { background: #2a2a2a; }
+.ie-btn.primary { background: #fe2c55; border-color: #fe2c55; color: #fff; }
+.ie-btn.primary:disabled { opacity: .6; cursor: default; }
+
+.ie-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; background: #0b0b0b; }
+.ie-stage:active { cursor: grabbing; }
+.ie-img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; pointer-events: none; }
+.ie-frame { position: absolute; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .62); outline: 2px solid rgba(255, 255, 255, .95); }
+/* lưới 1/3 giúp căn bố cục */
+.ie-frame i { position: absolute; background: rgba(255, 255, 255, .35); }
+.ie-frame i:nth-child(1) { left: 33.33%; top: 0; bottom: 0; width: 1px; }
+.ie-frame i:nth-child(2) { left: 66.66%; top: 0; bottom: 0; width: 1px; }
+.ie-frame i:nth-child(3) { top: 33.33%; left: 0; right: 0; height: 1px; }
+.ie-frame i:nth-child(4) { top: 66.66%; left: 0; right: 0; height: 1px; }
+.ie-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; }
+
+.ie-panel { padding: 10px 16px 14px; border-top: 1px solid #2a2a2a; background: #161616; }
+.ie-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.ie-tabs button { border: 0; background: none; color: #999; padding: 6px 12px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+.ie-tabs button.on { background: #fff; color: #111; }
+.ie-pane { display: none; max-width: 560px; margin: 0 auto; }
+.ie-pane.on { display: block; }
+.ie-range { display: grid; grid-template-columns: 110px 1fr 52px; align-items: center; gap: 10px; margin: 6px 0; }
+.ie-range span { color: #bbb; }
+.ie-range b { text-align: right; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.ie-range input { width: 100%; accent-color: #fe2c55; padding: 0; border: 0; background: none; box-shadow: none; }
+.ie-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ie-presets { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; justify-content: center; flex-wrap: wrap; }
+.ie-preset { border: 2px solid transparent; background: none; padding: 0; border-radius: 10px; cursor: pointer; color: #ccc; font: 12px/1.3 inherit; width: 76px; }
+.ie-preset img { display: block; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; }
+.ie-preset span { display: block; padding: 4px 0 2px; }
+.ie-preset.on { border-color: #fe2c55; color: #fff; }
+.ie-hint { text-align: center; color: #777; font-size: 12px; margin: 10px 0 0; }
+@media (max-width: 600px) {
+  .ie-range { grid-template-columns: 86px 1fr 44px; }
+  .ie-hint { display: none; }
+}

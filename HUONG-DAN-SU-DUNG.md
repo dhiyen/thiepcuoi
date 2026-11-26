@@ -2,7 +2,8 @@
 
 Tài liệu này dành cho người trực tiếp quản lý thiệp (cô dâu, chú rể hoặc người được nhờ), **không cần biết kỹ thuật**. Bạn sẽ làm được:
 
-- Sửa chữ, ảnh, nhạc, ngày giờ trên thiệp
+- Chọn 1 trong 2 mẫu thiệp: **Be vàng thanh lịch** hoặc **Đỏ rượu vang**
+- Sửa chữ, ảnh, nhạc, ngày giờ trên thiệp; cắt, xoay, chỉnh màu ảnh ngay trên web như TikTok/Facebook
 - Tạo link mời riêng có tên từng khách và gửi qua Zalo/Messenger
 - Xem ai xác nhận tham dự, đọc lời chúc, tải danh sách về Excel
 
@@ -14,14 +15,15 @@ Phần cài đặt server dành cho người kỹ thuật nằm trong [BAN-GIAO.
 
 1. [Đăng nhập](#1-đăng-nhập)
 2. [Màn hình quản trị](#2-màn-hình-quản-trị)
-3. [Thông tin chung và ngày cưới](#3-thông-tin-chung-và-ngày-cưới)
-4. [Đổi ảnh và nhạc](#4-đổi-ảnh-và-nhạc)
-5. [Sửa chữ trên thiệp](#5-sửa-chữ-trên-thiệp)
-6. [Hộp quà, số tài khoản mừng cưới](#6-hộp-quà-số-tài-khoản-mừng-cưới)
-7. [Tạo link mời và gửi cho khách](#7-tạo-link-mời-và-gửi-cho-khách)
-8. [Xem xác nhận tham dự và lời chúc](#8-xem-xác-nhận-tham-dự-và-lời-chúc)
-9. [Khách nhìn thấy gì](#9-khách-nhìn-thấy-gì)
-10. [Câu hỏi thường gặp](#10-câu-hỏi-thường-gặp)
+3. [Chọn mẫu thiệp](#3-chọn-mẫu-thiệp)
+4. [Thông tin chung và ngày cưới](#4-thông-tin-chung-và-ngày-cưới)
+5. [Đổi ảnh và nhạc](#5-đổi-ảnh-và-nhạc)
+6. [Sửa chữ trên thiệp](#6-sửa-chữ-trên-thiệp)
+7. [Hộp quà, số tài khoản mừng cưới](#7-hộp-quà-số-tài-khoản-mừng-cưới)
+8. [Tạo link mời và gửi cho khách](#8-tạo-link-mời-và-gửi-cho-khách)
+9. [Xem xác nhận tham dự và lời chúc](#9-xem-xác-nhận-tham-dự-và-lời-chúc)
+10. [Khách nhìn thấy gì](#10-khách-nhìn-thấy-gì)
+11. [Câu hỏi thường gặp](#11-câu-hỏi-thường-gặp)
 
 ---
 
@@ -46,7 +48,7 @@ Khi dùng xong trên máy lạ, bấm **Đăng xuất** ở góc phải trên.
 
 | Vị trí | Chức năng |
 |---|---|
-| Thanh trên cùng | Các tab: Thông tin chung · Ảnh & nhạc · Nội dung chữ · Hộp quà · Khách mời · Xác nhận & lời chúc |
+| Thanh trên cùng | Các tab: Mẫu thiệp · Thông tin chung · Ảnh & nhạc · Nội dung chữ · Hộp quà · Khách mời · Xác nhận & lời chúc |
 | Góc phải trên | **Xem thiệp** (mở thiệp ở tab mới) · **Lưu thay đổi** · **Đăng xuất** |
 | Khung điện thoại bên phải | Xem trước thiệp, tự làm mới sau mỗi lần lưu (chỉ hiện trên máy tính) |
 
@@ -56,7 +58,27 @@ Riêng **đổi ảnh, nhạc, QR** thì tự lưu ngay sau khi tải lên, khô
 
 ---
 
-## 3. Thông tin chung và ngày cưới
+## 3. Chọn mẫu thiệp
+
+![Chọn mẫu thiệp](docs/images/10-mau-thiep.jpg)
+
+Tab **Mẫu thiệp** có 2 mẫu:
+
+| Mẫu | Phong cách | Có gì |
+|---|---|---|
+| **Be vàng thanh lịch** | Tông kem, vàng nhạt, nhẹ nhàng | Ảnh bìa lớn, tờ giấy lời nhắn, album 6 ảnh, 9 ô ảnh |
+| **Đỏ rượu vang** | Tông đỏ rượu vang sang trọng, phong bì, hoa hồng | Trình chiếu 5 ảnh, 2 khung sự kiện (lễ cưới, tiệc cưới) kèm nút **Xem vị trí** mở bản đồ, chuyện tình yêu, album 7 ảnh, 18 ô ảnh |
+
+- Bấm **Xem thử ↗** để mở mẫu ở tab mới (chỉ bạn xem được khi đang đăng nhập, khách không thấy).
+- Bấm **Dùng mẫu này** để đổi. Thiệp của mọi khách đổi theo ngay, link mời giữ nguyên.
+- **Mỗi mẫu lưu chữ, ảnh, nhạc riêng.** Đổi qua lại không mất gì; quay về mẫu cũ là thấy lại nội dung đã sửa.
+- **Dùng chung cho mọi mẫu:** tiêu đề khi gửi link, ngày giờ cưới, hộp quà, danh sách khách mời, xác nhận và lời chúc.
+
+> Nên chọn mẫu **trước** rồi mới sửa chữ và ảnh. Các tab **Ảnh & nhạc** và **Nội dung chữ** luôn hiện đúng các ô của mẫu đang dùng.
+
+---
+
+## 4. Thông tin chung và ngày cưới
 
 Tab **Thông tin chung**:
 
@@ -69,28 +91,49 @@ Tab **Thông tin chung**:
 | Ảnh xem trước khi chia sẻ link | Ảnh hiện kèm link trong Zalo/Messenger | Ảnh bìa |
 | Ngày giờ cưới | Dùng cho **đồng hồ đếm ngược** và **lịch tháng** (tim đỏ đánh dấu ngày cưới) | 19/12/2027 11:00 |
 
-> ⚠️ **Đổi ngày cưới phải sửa 2 chỗ.** Ô *Ngày giờ cưới* chỉ điều khiển đồng hồ đếm ngược và lịch. Các con số ngày, tháng, năm, giờ in trên thiệp là **chữ**, nên bạn sang tab **Nội dung chữ** sửa luôn cho khớp (xem [mục 5](#5-sửa-chữ-trên-thiệp)).
+> ⚠️ **Đổi ngày cưới phải sửa 2 chỗ.** Ô *Ngày giờ cưới* chỉ điều khiển đồng hồ đếm ngược và lịch. Các con số ngày, tháng, năm, giờ in trên thiệp là **chữ**, nên bạn sang tab **Nội dung chữ** sửa luôn cho khớp (xem [mục 6](#6-sửa-chữ-trên-thiệp)).
 
-Nút **Khôi phục toàn bộ nội dung mẫu** đưa mọi chữ, ảnh, nhạc về như ban đầu. Danh sách khách và phản hồi vẫn được giữ nguyên. Chỉ dùng khi muốn làm lại từ đầu.
+Nút **Khôi phục toàn bộ nội dung mẫu** đưa chữ, ảnh, nhạc của **mẫu đang dùng**, cùng thông tin chung và hộp quà, về như ban đầu. Danh sách khách, phản hồi và nội dung của mẫu còn lại vẫn được giữ nguyên. Chỉ dùng khi muốn làm lại từ đầu.
 
 ---
 
-## 4. Đổi ảnh và nhạc
+## 5. Đổi ảnh và nhạc
 
 ![Ảnh và nhạc](docs/images/03-anh-nhac.jpg)
 
 **Đổi ảnh:**
 
-1. Vào tab **Ảnh & nhạc**.
+1. Vào tab **Ảnh & nhạc**. Mỗi ô ảnh hiện đúng tỷ lệ khung trên thiệp (dọc, ngang hay vuông).
 2. Ở ảnh muốn đổi, bấm **Đổi ảnh**, chọn ảnh từ máy hoặc điện thoại.
-3. Đợi vài giây cho ảnh tải lên. Ảnh tự lưu và hiện ngay trên khung xem trước.
+3. Màn hình **chỉnh ảnh** mở ra (xem bên dưới). Chỉnh xong bấm **Xong**.
+4. Đợi vài giây cho ảnh tải lên. Ảnh tự lưu và hiện ngay trên khung xem trước.
 
-Có 9 ảnh: **Ảnh bìa** (đầu thiệp), **Ảnh chú rể**, **Ảnh cô dâu**, **Album ảnh 1–6**.
+**Chỉnh / cắt ảnh** (giống TikTok, Facebook):
+
+![Chỉnh ảnh](docs/images/11-chinh-anh.jpg)
+
+Bấm vào ảnh, hoặc nút **Chỉnh / cắt**, để chỉnh lại ảnh đang dùng bất cứ lúc nào.
+
+| Thao tác | Cách làm |
+|---|---|
+| Chọn phần ảnh hiện trên thiệp | **Kéo ảnh** bên trong khung trắng. Phần tối bên ngoài khung sẽ bị cắt |
+| Phóng to, thu nhỏ | Thanh **Thu phóng**, **lăn chuột**, hoặc **chụm 2 ngón** trên điện thoại |
+| Chỉnh ảnh bị nghiêng | Thanh **Chỉnh thẳng** (−45° đến +45°); lưới kẻ giúp căn đường chân trời |
+| Xoay ảnh nằm ngang thành dọc | Nút **⟳ Xoay 90°** |
+| Lật gương | Nút **⇋ Lật ngang** |
+| Bộ lọc màu | Tab **Bộ lọc**: Gốc, Trong trẻo, Ấm áp, Mát lạnh, Cổ điển, Đen trắng, Dịu nhẹ |
+| Chỉnh màu | Tab **Chỉnh màu**: Độ sáng, Tương phản, Độ đậm màu, Ấm ↔ Lạnh |
+| Làm lại | **Đặt lại** (cắt & xoay) hoặc **Đặt lại màu** |
+| Bỏ, không đổi gì | **Huỷ** |
+
+Ảnh đã chỉnh có nhãn **Đã chỉnh** ở góc ô ảnh.
+
+> ✅ **Ảnh không bị giảm chất lượng.** Hệ thống giữ lại **ảnh gốc** bạn tải lên. Mỗi lần chỉnh đều cắt từ ảnh gốc này, nên chỉnh lại bao nhiêu lần ảnh cũng không bị mờ dần. Ảnh trên thiệp giữ nguyên độ nét của vùng bạn chọn (tối đa 2560 điểm ảnh cạnh dài, đủ nét cho cả màn hình điện thoại đời mới khi phóng to xem ảnh).
 
 Mẹo để thiệp đẹp:
 
-- Ảnh **dọc** (tỷ lệ khoảng 4:5) hợp nhất với ảnh bìa, chú rể và cô dâu. Ảnh ngang vẫn dùng được nhưng sẽ bị cắt bớt hai bên.
-- Ảnh tự thu nhỏ khi tải lên, nên cứ chọn ảnh gốc từ điện thoại, không cần chỉnh kích thước.
+- Cứ chọn **ảnh gốc** từ điện thoại hoặc máy ảnh, không cần chỉnh trước. Ảnh càng gốc càng nét.
+- Phóng to quá nhiều thì vùng cắt còn ít điểm ảnh, ảnh sẽ kém nét hơn. Thông báo sau khi lưu cho biết kích thước ảnh (vd *1200×1600 px*); nên từ khoảng 800 px chiều ngang trở lên.
 - Muốn quay lại ảnh cũ của mẫu thì bấm **Ảnh mẫu**.
 
 **Đổi nhạc nền:** bấm **Chọn file nhạc** và chọn file `.mp3` (hoặc `.m4a`), tối đa 25MB. Bấm ▶ để nghe thử. Nút **Nhạc mẫu** đưa về bài nhạc ban đầu.
@@ -99,11 +142,11 @@ Mẹo để thiệp đẹp:
 
 ---
 
-## 5. Sửa chữ trên thiệp
+## 6. Sửa chữ trên thiệp
 
 ![Nội dung chữ](docs/images/04-noi-dung-chu.jpg)
 
-Tab **Nội dung chữ** liệt kê **toàn bộ 43 dòng chữ** trên thiệp, theo thứ tự từ trên xuống, chia nhóm:
+Tab **Nội dung chữ** liệt kê **toàn bộ chữ** của mẫu đang dùng (mẫu Be vàng 43 dòng, mẫu Đỏ rượu vang 44 dòng), theo thứ tự từ trên xuống, chia nhóm. Ví dụ với mẫu Be vàng:
 
 | Nhóm | Gồm |
 |---|---|
@@ -122,11 +165,15 @@ Cách sửa:
 - Bấm **Chữ mẫu** ở góc phải ô để trả về chữ ban đầu. Rê chuột lên nút để xem chữ mẫu là gì.
 - Chữ **in hoa** hay thường trên thiệp do thiết kế quyết định. Ví dụ "Trân trọng kính mời bạn" vẫn hiện thành chữ in hoa, nên bạn cứ gõ bình thường.
 
+Mẫu **Đỏ rượu vang** chia nhóm: Đầu thiệp · Cô dâu & chú rể · Lời nhắn · Lời mời & gia đình · Lễ cưới · Tiệc cưới · Chuyện tình yêu · Lịch & album · Xác nhận & quà · Kết thiệp.
+
+**Link bản đồ** (chỉ mẫu Đỏ rượu vang): cuối tab có 2 ô *Link bản đồ — Lễ cưới* và *Link bản đồ — Tiệc cưới* cho nút **XEM VỊ TRÍ**. Cách lấy link: mở **Google Maps** → tìm nhà hàng → **Chia sẻ** → **Sao chép đường liên kết** → dán vào ô → **Lưu thay đổi**. Mặc định nút tìm theo địa chỉ mẫu, nên nhớ thay.
+
 > Mỗi khối chữ có kích thước cố định như mẫu. Nếu gõ dài hơn nhiều so với chữ mẫu, chữ có thể bị cắt hoặc đè lên phần khác. Hãy xem khung xem trước sau khi lưu và rút gọn nếu cần.
 
 ---
 
-## 6. Hộp quà, số tài khoản mừng cưới
+## 7. Hộp quà, số tài khoản mừng cưới
 
 ![Hộp quà](docs/images/05-hop-qua.jpg)
 
@@ -149,7 +196,7 @@ Trên thiệp, khách có thể quét mã QR, bấm **Lưu ảnh QR** để qué
 
 ---
 
-## 7. Tạo link mời và gửi cho khách
+## 8. Tạo link mời và gửi cho khách
 
 ![Khách mời](docs/images/06-khach-moi.jpg)
 
@@ -183,7 +230,7 @@ Lưu ý:
 
 ---
 
-## 8. Xem xác nhận tham dự và lời chúc
+## 9. Xem xác nhận tham dự và lời chúc
 
 ![Xác nhận và lời chúc](docs/images/07-phan-hoi.jpg)
 
@@ -198,7 +245,7 @@ Tab **Xác nhận & lời chúc**:
 
 ---
 
-## 9. Khách nhìn thấy gì
+## 10. Khách nhìn thấy gì
 
 | Link riêng có tên khách | Khi khách bấm "Gửi lời chúc" |
 |---|---|
@@ -210,13 +257,23 @@ Trên thiệp, khách có thể:
 - Bật hoặc tắt nhạc (nút **SOUND** góc trái dưới)
 - Xem lịch có tim đánh dấu ngày cưới và đồng hồ đếm ngược
 - Bấm ảnh album để xem lớn, bấm mũi tên ‹ › để chuyển ảnh, bấm ra ngoài để đóng
+- Mẫu Đỏ rượu vang: xem **trình chiếu ảnh** tự chạy (vuốt để chuyển), bấm **XEM VỊ TRÍ** để mở bản đồ chỉ đường
 - **Xác nhận tham dự**: nút nổi giữa màn hình, hoặc form R.S.V.P trong thiệp
 - **Hộp yêu thương**: xem số tài khoản hoặc QR mừng cưới
 - **Gửi lời chúc**: nút góc phải dưới
 
 ---
 
-## 10. Câu hỏi thường gặp
+## 11. Câu hỏi thường gặp
+
+**Đổi mẫu thiệp có mất chữ, ảnh đã sửa không?**
+Không. Mỗi mẫu lưu riêng, đổi lại mẫu cũ là thấy lại nội dung cũ. Link mời đã gửi vẫn dùng được, khách sẽ thấy mẫu đang dùng.
+
+**Chỉnh ảnh nhiều lần có làm ảnh xấu đi không?**
+Không. Mỗi lần chỉnh đều làm lại từ ảnh gốc đã lưu, không cắt chồng lên ảnh đã cắt.
+
+**Chọn ảnh mà không mở được màn hình chỉnh ảnh?**
+Một số ảnh định dạng HEIC (iPhone) không mở được trên máy tính. Hãy chọn ảnh từ điện thoại (iPhone tự đổi sang JPG khi tải lên), hoặc xuất ảnh ra JPG trước.
 
 **Sửa xong mà khách vẫn thấy nội dung cũ?**
 Kiểm tra đã bấm **Lưu thay đổi** chưa (góc trên phải ghi "Đã lưu"). Nếu đã lưu, bảo khách kéo xuống để tải lại trang, hoặc đóng và mở lại link.

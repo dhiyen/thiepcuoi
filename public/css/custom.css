@@ -7,7 +7,7 @@ body { background: #f4efe6; font-family: Inter, Arial, sans-serif; -webkit-font-
 
 /* Hiệu ứng hiện dần: ẩn cho tới khi cuộn tới */
 .reveal { opacity: 0; }
-.reveal.animate-fadeInMix { opacity: 1; }
+.reveal.shown { opacity: 1; }
 
 /* Ảnh album: giữ khung, ảnh thay vào tỷ lệ khác vẫn không méo */
 .react-photo-album--image { object-fit: cover; }
@@ -15,11 +15,19 @@ body { background: #f4efe6; font-family: Inter, Arial, sans-serif; -webkit-font-
 /* Nút "Hộp yêu thương" bấm được */
 #btn-hop-qua, #img-hop-qua { pointer-events: auto; cursor: pointer; }
 
-/* RSVP checked (phòng khi CSS gốc thiếu) */
-#rsvp-submit { background-image: linear-gradient(135deg, rgb(143, 36, 56), rgb(95, 20, 37)) !important; }
-.ant-radio-checked .ant-radio-inner { border-color: #8f2438 !important; background-color: #8f2438 !important; }
+/* Form xác nhận */
 .ant-radio-checked .ant-radio-inner::after { transform: scale(0.375) !important; opacity: 1 !important; background-color: #fff !important; }
 #rsvp-submit:disabled { opacity: .6; cursor: default; }
+
+/* Trình chiếu ảnh (mẫu có [data-slider]) */
+.tc-slider { width: 100%; height: 100%; display: flex; flex-direction: column; }
+.tc-viewport { flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; }
+.tc-track { display: flex; gap: 10px; height: 100%; transition: transform .5s ease; will-change: transform; }
+.tc-slide { flex: 0 0 70%; height: 100%; }
+.tc-slide img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; cursor: pointer; user-select: none; -webkit-user-drag: none; }
+.tc-dots { display: flex; justify-content: center; gap: 8px; padding-top: 10px; }
+.tc-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #999; opacity: .5; cursor: pointer; }
+.tc-dots button.on { background: #57100f; opacity: 1; }
 
 /* Thanh nổi phía dưới */
 .floating { position: fixed; left: 50%; transform: translateX(-50%); z-index: 50; }

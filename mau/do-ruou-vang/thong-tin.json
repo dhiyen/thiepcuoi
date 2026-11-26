@@ -1,0 +1,454 @@
+{
+  "id": "do-ruou-vang",
+  "ten": "Đỏ rượu vang",
+  "moTa": "Tông đỏ rượu vang sang trọng, phong bì & hoa hồng, có trình chiếu ảnh, 2 khung sự kiện kèm nút bản đồ, chuyện tình yêu.",
+  "rong": 428,
+  "cao": 7429,
+  "khoaLoiMoi": "t11",
+  "css": [
+    "/static/css/fonts.css",
+    "/static/mau/do-ruou-vang/fonts.css",
+    "/static/mau/do-ruou-vang/template.css"
+  ],
+  "anhXemTruoc": "/static/mau/do-ruou-vang/xem-truoc.jpg",
+  "texts": [
+    {
+      "key": "t01",
+      "label": "Tên cặp đôi (trên ảnh bìa)",
+      "group": "Đầu thiệp",
+      "multiline": true
+    },
+    {
+      "key": "t02",
+      "label": "Câu trích dẫn dưới ảnh bìa",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t03",
+      "label": "Ngày cưới (trên đồng hồ đếm ngược)",
+      "group": "Đầu thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t04",
+      "label": "Nhãn \"Cô dâu\"",
+      "group": "Cô dâu & chú rể",
+      "multiline": false
+    },
+    {
+      "key": "t05",
+      "label": "Tên cô dâu",
+      "group": "Cô dâu & chú rể",
+      "multiline": false
+    },
+    {
+      "key": "t06",
+      "label": "Nhãn \"Chú rể\"",
+      "group": "Cô dâu & chú rể",
+      "multiline": false
+    },
+    {
+      "key": "t07",
+      "label": "Tên chú rể",
+      "group": "Cô dâu & chú rể",
+      "multiline": false
+    },
+    {
+      "key": "t08",
+      "label": "Tiêu đề lời nhắn",
+      "group": "Lời nhắn",
+      "multiline": false
+    },
+    {
+      "key": "t09",
+      "label": "Đoạn lời nhắn",
+      "group": "Lời nhắn",
+      "multiline": true
+    },
+    {
+      "key": "t10",
+      "label": "Chữ trên ảnh ngang (Save the Date)",
+      "group": "Lời nhắn",
+      "multiline": false
+    },
+    {
+      "key": "t11",
+      "label": "Lời mời (khi không có tên khách)",
+      "group": "Lời mời & gia đình",
+      "multiline": false
+    },
+    {
+      "key": "t12",
+      "label": "Dòng dưới lời mời",
+      "group": "Lời mời & gia đình",
+      "multiline": true
+    },
+    {
+      "key": "t13",
+      "label": "Tiêu đề nhà trai",
+      "group": "Lời mời & gia đình",
+      "multiline": false
+    },
+    {
+      "key": "t14",
+      "label": "Tiêu đề nhà gái",
+      "group": "Lời mời & gia đình",
+      "multiline": false
+    },
+    {
+      "key": "t15",
+      "label": "Bố mẹ nhà trai",
+      "group": "Lời mời & gia đình",
+      "multiline": true
+    },
+    {
+      "key": "t16",
+      "label": "Bố mẹ nhà gái",
+      "group": "Lời mời & gia đình",
+      "multiline": true
+    },
+    {
+      "key": "t17",
+      "label": "Địa chỉ nhà trai",
+      "group": "Lời mời & gia đình",
+      "multiline": true
+    },
+    {
+      "key": "t18",
+      "label": "Địa chỉ nhà gái",
+      "group": "Lời mời & gia đình",
+      "multiline": false
+    },
+    {
+      "key": "t19",
+      "label": "Tên cặp đôi (chữ lớn)",
+      "group": "Lời mời & gia đình",
+      "multiline": true
+    },
+    {
+      "key": "t20",
+      "label": "Tiêu đề",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t21",
+      "label": "Giờ & thứ",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t22",
+      "label": "Ngày",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t23",
+      "label": "Ngày âm lịch",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t24",
+      "label": "Chữ \"Tại\"",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t25",
+      "label": "Nơi tổ chức",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t26",
+      "label": "Địa chỉ",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t27",
+      "label": "Chữ trên nút bản đồ",
+      "group": "Lễ cưới (khung đỏ thứ nhất)",
+      "multiline": false
+    },
+    {
+      "key": "t28",
+      "label": "Tiêu đề",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t29",
+      "label": "Giờ & thứ",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t30",
+      "label": "Ngày",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t31",
+      "label": "Ngày âm lịch",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t32",
+      "label": "Chữ \"Tại\"",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t33",
+      "label": "Nơi tổ chức",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t34",
+      "label": "Địa chỉ",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t35",
+      "label": "Chữ trên nút bản đồ",
+      "group": "Tiệc cưới (khung đỏ thứ hai)",
+      "multiline": false
+    },
+    {
+      "key": "t36",
+      "label": "Tiêu đề",
+      "group": "Chuyện tình yêu",
+      "multiline": false
+    },
+    {
+      "key": "t37",
+      "label": "Câu chuyện",
+      "group": "Chuyện tình yêu",
+      "multiline": true
+    },
+    {
+      "key": "t38",
+      "label": "Tiêu đề lịch",
+      "group": "Lịch & album",
+      "multiline": false
+    },
+    {
+      "key": "t39",
+      "label": "Tiêu đề album",
+      "group": "Lịch & album",
+      "multiline": false
+    },
+    {
+      "key": "t40",
+      "label": "Lời nhờ xác nhận tham dự",
+      "group": "Xác nhận & quà",
+      "multiline": true
+    },
+    {
+      "key": "t41",
+      "label": "Chữ trên nút hộp quà",
+      "group": "Xác nhận & quà",
+      "multiline": false
+    },
+    {
+      "key": "t42",
+      "label": "Câu dưới hộp quà",
+      "group": "Xác nhận & quà",
+      "multiline": true
+    },
+    {
+      "key": "t43",
+      "label": "Tên cặp đôi (cuối thiệp)",
+      "group": "Kết thiệp",
+      "multiline": false
+    },
+    {
+      "key": "t44",
+      "label": "Lời cảm ơn cuối thiệp",
+      "group": "Kết thiệp",
+      "multiline": false
+    }
+  ],
+  "images": [
+    {
+      "slot": "anh-bia",
+      "label": "Ảnh bìa (trong phong bì)",
+      "tiLe": 0.667,
+      "khung": [
+        268,
+        402
+      ]
+    },
+    {
+      "slot": "co-dau",
+      "label": "Ảnh cô dâu",
+      "tiLe": 0.689,
+      "khung": [
+        173,
+        251
+      ]
+    },
+    {
+      "slot": "chu-re",
+      "label": "Ảnh chú rể",
+      "tiLe": 0.689,
+      "khung": [
+        173,
+        251
+      ]
+    },
+    {
+      "slot": "anh-ngang",
+      "label": "Ảnh ngang (Save the Date)",
+      "tiLe": 1.313,
+      "khung": [
+        428,
+        326
+      ]
+    },
+    {
+      "slot": "anh-chuyen-tinh",
+      "label": "Ảnh chuyện tình yêu",
+      "tiLe": 0.801,
+      "khung": [
+        428,
+        534
+      ]
+    },
+    {
+      "slot": "album-1",
+      "label": "Album — ảnh 1",
+      "tiLe": 0.797,
+      "khung": [
+        114,
+        143
+      ]
+    },
+    {
+      "slot": "album-2",
+      "label": "Album — ảnh 2",
+      "tiLe": 0.797,
+      "khung": [
+        114,
+        143
+      ]
+    },
+    {
+      "slot": "album-3",
+      "label": "Album — ảnh 3",
+      "tiLe": 0.797,
+      "khung": [
+        114,
+        143
+      ]
+    },
+    {
+      "slot": "album-4",
+      "label": "Album — ảnh 4",
+      "tiLe": 0.798,
+      "khung": [
+        138,
+        173
+      ]
+    },
+    {
+      "slot": "album-5",
+      "label": "Album — ảnh 5",
+      "tiLe": 1.249,
+      "khung": [
+        216,
+        173
+      ]
+    },
+    {
+      "slot": "album-6",
+      "label": "Album — ảnh 6",
+      "tiLe": 1.246,
+      "khung": [
+        177,
+        142
+      ]
+    },
+    {
+      "slot": "album-7",
+      "label": "Album — ảnh 7",
+      "tiLe": 1.246,
+      "khung": [
+        177,
+        142
+      ]
+    },
+    {
+      "slot": "anh-cuoi-thiep",
+      "label": "Ảnh cuối thiệp",
+      "tiLe": 0.732,
+      "khung": [
+        428,
+        585
+      ]
+    },
+    {
+      "slot": "slide-1",
+      "label": "Ảnh trình chiếu 1",
+      "tiLe": 0.993,
+      "khung": [
+        280,
+        282
+      ]
+    },
+    {
+      "slot": "slide-2",
+      "label": "Ảnh trình chiếu 2",
+      "tiLe": 0.993,
+      "khung": [
+        280,
+        282
+      ]
+    },
+    {
+      "slot": "slide-3",
+      "label": "Ảnh trình chiếu 3",
+      "tiLe": 0.993,
+      "khung": [
+        280,
+        282
+      ]
+    },
+    {
+      "slot": "slide-4",
+      "label": "Ảnh trình chiếu 4",
+      "tiLe": 0.993,
+      "khung": [
+        280,
+        282
+      ]
+    },
+    {
+      "slot": "slide-5",
+      "label": "Ảnh trình chiếu 5",
+      "tiLe": 0.993,
+      "khung": [
+        280,
+        282
+      ]
+    }
+  ],
+  "links": [
+    {
+      "key": "ban-do-1",
+      "label": "Link bản đồ — Lễ cưới"
+    },
+    {
+      "key": "ban-do-2",
+      "label": "Link bản đồ — Tiệc cưới"
+    }
+  ]
+}

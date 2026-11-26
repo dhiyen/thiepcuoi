@@ -6,11 +6,13 @@
 <title>Quản trị thiệp cưới</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/admin/assets/admin.css">
+<link rel="stylesheet" href="/admin/assets/editor.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">Quản trị thiệp cưới</div>
   <nav class="tabs" id="tabs">
+    <button data-tab="mau">Mẫu thiệp</button>
     <button data-tab="chung" class="active">Thông tin chung</button>
     <button data-tab="anh">Ảnh &amp; nhạc</button>
     <button data-tab="chu">Nội dung chữ</button>
@@ -28,6 +30,13 @@
 
 <div class="layout">
   <main id="panels">
+    <!-- Mẫu thiệp -->
+    <section class="panel" data-panel="mau">
+      <h2>Chọn mẫu thiệp</h2>
+      <p class="hint">Đang dùng: <b id="tpl-current"></b>. Mỗi mẫu lưu chữ, ảnh và nhạc riêng; đổi qua lại không mất nội dung đã sửa. Thông tin chung, hộp quà và danh sách khách dùng chung cho mọi mẫu.</p>
+      <div id="tpl-list" class="tpl-list"></div>
+    </section>
+
     <!-- Thông tin chung -->
     <section class="panel active" data-panel="chung">
       <h2>Thông tin chung</h2>
@@ -36,7 +45,7 @@
       <label class="field"><span>Tiêu đề khi gửi link có tên khách <em>({ten} = tên khách)</em></span><input data-bind="tieuDeCoTen" maxlength="200"></label>
       <label class="field"><span>Mô tả khi chia sẻ link</span><textarea data-bind="moTaChiaSe" rows="3" maxlength="500"></textarea></label>
       <label class="field"><span>Lời mời đầu thiệp khi có tên khách <em>({ten} = tên khách)</em></span><input data-bind="loiMoiCoTen" maxlength="200"></label>
-      <label class="field"><span>Ảnh xem trước khi chia sẻ link</span><select data-bind="anhChiaSe" id="og-select"></select></label>
+      <label class="field"><span>Ảnh xem trước khi chia sẻ link</span><select id="og-select"></select></label>
       <label class="field"><span>Ngày giờ cưới <em>(dùng cho đồng hồ đếm ngược và lịch, giờ Việt Nam)</em></span><input type="datetime-local" data-bind="thoiGianCuoi"></label>
       <p class="hint">Lưu ý: ngày/tháng/năm in trên thiệp là chữ — sửa ở tab <b>Nội dung chữ</b> cho khớp.</p>
       <div class="danger-zone">
@@ -48,7 +57,7 @@
     <!-- Ảnh & nhạc -->
     <section class="panel" data-panel="anh">
       <h2>Ảnh &amp; nhạc</h2>
-      <p class="hint">Ảnh tự thu nhỏ còn tối đa 1600px trước khi tải lên để thiệp mở nhanh. Ảnh tỷ lệ nào cũng được — thiệp tự cắt vừa khung (ảnh dọc 4:5 đẹp nhất).</p>
+      <p class="hint">Bấm <b>Đổi ảnh</b> để chọn ảnh mới, hoặc bấm vào ảnh / <b>Chỉnh / cắt</b> để chọn vùng hiển thị, phóng to, xoay, lật, thêm bộ lọc như TikTok/Facebook. Khung chỉnh đúng tỷ lệ ô ảnh trên thiệp. Ảnh gốc được giữ lại nên chỉnh lại bao nhiêu lần cũng không giảm chất lượng.</p>
       <div class="img-grid" id="img-grid"></div>
       <h3>Nhạc nền</h3>
       <div class="music-row">
@@ -63,6 +72,11 @@
       <h2>Nội dung chữ trên thiệp</h2>
       <p class="hint">Xuống dòng bằng Enter. Mỗi khối có kích thước cố định như mẫu — chữ dài hơn nhiều so với mẫu có thể bị cắt.</p>
       <div id="text-groups"></div>
+      <div id="link-box" class="group">
+        <h3>Link bản đồ (nút "Xem vị trí")</h3>
+        <p class="hint">Mở Google Maps → tìm địa điểm → <b>Chia sẻ</b> → <b>Sao chép đường liên kết</b> rồi dán vào đây (phải bắt đầu bằng https://).</p>
+        <div id="link-list"></div>
+      </div>
     </section>
 
     <!-- Hộp quà -->
@@ -105,6 +119,7 @@
 </div>
 
 <div id="toast"></div>
+<script src="/admin/assets/editor.js"></script>
 <script src="/admin/assets/admin.js"></script>
 </body>
 </html>

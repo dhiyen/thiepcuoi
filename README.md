@@ -1,18 +1,20 @@
 # Thiệp cưới online (tự host bằng Docker)
 
-Thiệp cưới một trang, kèm trang quản trị để tự sửa chữ, ảnh, nhạc, và link mời riêng cho từng khách.
+Thiệp cưới một trang với **2 mẫu** để chọn (*Be vàng thanh lịch*, *Đỏ rượu vang*), kèm trang quản trị để tự sửa chữ, ảnh (có trình cắt/chỉnh ảnh), nhạc, và link mời riêng cho từng khách.
 
 | Địa chỉ | Dùng để |
 |---|---|
 | `/` | Thiệp chung (ghi "Trân trọng kính mời bạn") |
 | `/m/<ten-khach>` | Thiệp riêng cho một khách, ghi tên người đó và tự điền tên vào form xác nhận |
+| `/?mau=<id>` | Xem thử một mẫu khác mẫu đang dùng (chỉ khi đã đăng nhập quản trị) |
 | `/admin` | Trang quản trị: trang đăng nhập riêng (`ADMIN_USER` / `ADMIN_PASSWORD`), nhớ 30 ngày, có nút Đăng xuất |
 
 ## Trang quản trị có gì
 
+- **Mẫu thiệp:** chọn mẫu, xem thử. Mỗi mẫu lưu chữ/ảnh/nhạc riêng; thông tin chung, hộp quà, khách mời dùng chung.
 - **Thông tin chung:** tiêu đề, mô tả và ảnh xem trước khi gửi link qua Zalo/Messenger; ngày giờ cưới (dùng cho đồng hồ đếm ngược và lịch).
-- **Ảnh & nhạc:** đổi ảnh bìa, ảnh chú rể, ảnh cô dâu, 6 ảnh album và nhạc nền. Ảnh tự thu nhỏ trước khi tải lên.
-- **Nội dung chữ:** sửa tất cả 43 dòng chữ trên thiệp; mỗi dòng có nút "Chữ mẫu" để khôi phục.
+- **Ảnh & nhạc:** đổi từng ô ảnh của mẫu (mẫu 1: 9 ô, mẫu 2: 18 ô) và nhạc nền. Trình chỉnh ảnh kiểu TikTok/Facebook: khung đúng tỷ lệ ô ảnh, kéo/phóng to/chụm 2 ngón, xoay 90°, chỉnh thẳng, lật, 7 bộ lọc, chỉnh sáng/tương phản/màu. **Không giảm chất lượng:** lưu nguyên ảnh gốc, mỗi lần chỉnh đều cắt lại từ ảnh gốc, xuất đúng độ phân giải vùng cắt (tối đa 2560px, JPEG 92%).
+- **Nội dung chữ:** sửa mọi dòng chữ của mẫu (43 / 44 dòng); mỗi dòng có nút "Chữ mẫu" để khôi phục. Mẫu 2 có thêm 2 link bản đồ cho nút "Xem vị trí".
 - **Hộp quà:** chọn ngân hàng + số tài khoản là tự tạo mã VietQR (chuẩn Napas, tạo ngay trên server, không gọi dịch vụ ngoài); vẫn có thể tải ảnh QR riêng.
 - **Khách mời:** nhập mỗi dòng một tên, bấm lưu là có link riêng; nút "Sao chép tất cả link" để gửi hàng loạt.
 - **Xác nhận & lời chúc:** xem ai tham dự hay không, đọc lời chúc, tải về file Excel (CSV).
@@ -86,7 +88,7 @@ docker run --rm -v thiep-cuoi_thiep-data:/data -v "$PWD":/backup alpine sh -c "t
 # Xem log
 docker compose logs -f thiep-cuoi
 
-# Kiểm thử tự động (39 bài, chạy trên dữ liệu tạm; cần Node 20+)
+# Kiểm thử tự động (51 bài, chạy trên dữ liệu tạm; cần Node 20+)
 npm install && npm test
 ```
 
@@ -99,13 +101,15 @@ Tài liệu:
 
 ```
 server.js                 Máy chủ Express: dựng thiệp, API xác nhận/lời chúc, API quản trị
-views/invitation.html     Khung thiệp ({{t:t01}} = ô chữ, {{img:anh-bia}} = ô ảnh)
-defaults/config.json      Nội dung mẫu ban đầu
-defaults/fields.json      Tên hiển thị của từng ô chữ/ô ảnh trong trang quản trị
+views/layout.html         Khung trang chung (thẻ meta, nút nổi, popup, script)
+mau/<id>/view.html        Thân thiệp của từng mẫu ({{t:t01}} = ô chữ, {{img:anh-bia}} = ô ảnh, {{u:ban-do-1}} = link)
+mau/<id>/thong-tin.json   Tên mẫu, danh sách ô chữ/ô ảnh (kèm tỷ lệ khung)/link, file CSS
+mau/<id>/mac-dinh.json    Nội dung mẫu ban đầu của mẫu đó
+defaults/config.json      Thông tin chung mặc định (tiêu đề, ngày cưới, hộp quà, mẫu đang dùng)
 defaults/banks.json       Danh sách ngân hàng + mã BIN (Napas) để tạo VietQR
 lib/vietqr.js             Tạo mã VietQR
-public/                   CSS, font, ảnh trang trí, JS của thiệp
-admin/                    Giao diện trang quản trị
+public/                   CSS, font, ảnh trang trí, JS của thiệp (public/mau/<id>/ = tài nguyên riêng từng mẫu)
+admin/                    Giao diện trang quản trị (editor.js = trình chỉnh ảnh)
 /app/data (volume)        config.json, rsvp.json, wishes.json, uploads/
 ```
 

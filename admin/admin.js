@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var cfg, fields, defaults, banks = [], rsvps = [], wishes = [], dirty = false;
+  var cfg, defaults, mauList = [], banks = [], rsvps = [], wishes = [], dirty = false;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -48,66 +48,126 @@
     if (b.getAttribute('data-tab') === 'phanhoi' || b.getAttribute('data-tab') === 'khach') loadFeedback();
   });
 
+  /* ---------- Mẫu đang dùng ---------- */
+  // T(): thông tin + nội dung mặc định của mẫu; M(): nội dung đã sửa của mẫu (chữ, ảnh, chỉnh ảnh, link, nhạc)
+  function T(id) { id = id || cfg.mauThiep; return mauList.filter(function (m) { return m.id === id; })[0]; }
+  function M() { return cfg.mau[cfg.mauThiep]; }
+
+  /* ---------- Mẫu thiệp ---------- */
+  function renderTemplates() {
+    $('#tpl-list').innerHTML = mauList.map(function (m) {
+      var on = m.id === cfg.mauThiep;
+      return '<div class="tpl' + (on ? ' on' : '') + '" data-id="' + esc(m.id) + '">' +
+        '<div class="tpl-img" style="background-image:url(\'' + esc(m.anhXemTruoc) + '\')"></div>' +
+        '<div class="tpl-body"><b>' + esc(m.ten) + '</b>' + (on ? ' <span class="tag yes">Đang dùng</span>' : '') +
+        '<p>' + esc(m.moTa) + '</p><div class="btns">' +
+        (on ? '' : '<button class="btn small primary" type="button" data-use>Dùng mẫu này</button>') +
+        '<a class="btn small ghost" target="_blank" href="/?mau=' + encodeURIComponent(m.id) + '">Xem thử ↗</a></div></div></div>';
+    }).join('');
+    var t = T(); $('#tpl-current').textContent = t ? t.ten : '';
+  }
+  $('#tpl-list').addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-use')) return;
+    var id = e.target.closest('.tpl').getAttribute('data-id');
+    cfg.mauThiep = id;
+    save('Đã đổi sang mẫu "' + T(id).ten + '". Chữ & ảnh của mỗi mẫu được lưu riêng.').catch(function () {});
+  });
+
   /* ---------- Thông tin chung ---------- */
   function renderGeneral() {
-    $('#og-select').innerHTML = fields.images.map(function (i) { return '<option value="' + i.slot + '">' + esc(i.label) + '</option>'; }).join('');
+    $('#og-select').innerHTML = T().images.map(function (i) { return '<option value="' + i.slot + '">' + esc(i.label) + '</option>'; }).join('');
+    $('#og-select').value = M().anhChiaSe;
     $$('[data-bind]').forEach(function (el) { el.value = cfg[el.getAttribute('data-bind')] || ''; });
   }
   $$('[data-bind]').forEach(function (el) {
     el.addEventListener('input', function () { cfg[el.getAttribute('data-bind')] = el.value; setDirty(true); });
   });
+  $('#og-select').addEventListener('change', function () { M().anhChiaSe = this.value; setDirty(true); });
 
   /* ---------- Ảnh ---------- */
   function renderImages() {
-    $('#img-grid').innerHTML = fields.images.map(function (i) {
+    var t = T(), m = M();
+    $('#img-grid').innerHTML = t.images.map(function (i) {
+      var edited = !!m.chinhAnh[i.slot], isSample = m.images[i.slot] === t.macDinh.images[i.slot];
       return '<div class="img-card" data-slot="' + i.slot + '">' +
-        '<div class="thumb" style="background-image:url(\'' + esc(cfg.images[i.slot]) + '\')"></div>' +
+        '<div class="thumb" title="Bấm để chỉnh / cắt ảnh" style="aspect-ratio:' + (i.tiLe || 0.8) + ';background-image:url(\'' + esc(m.images[i.slot]) + '\')">' +
+        (edited ? '<span class="badge">Đã chỉnh</span>' : '') + '</div>' +
         '<div class="meta"><b>' + esc(i.label) + '</b><div class="btns">' +
         '<label class="btn small">Đổi ảnh<input type="file" accept="image/*" hidden></label>' +
-        (cfg.images[i.slot] !== defaults.images[i.slot] ? '<button class="btn small ghost" type="button" data-reset>Ảnh mẫu</button>' : '') +
+        '<button class="btn small" type="button" data-edit>Chỉnh / cắt</button>' +
+        (isSample ? '' : '<button class="btn small ghost" type="button" data-reset>Ảnh mẫu</button>') +
         '</div></div></div>';
     }).join('');
-    $('#music-preview').src = cfg.nhacNen;
+    $('#music-preview').src = m.nhacNen;
+  }
+  function slotInfo(slot) { return T().images.filter(function (i) { return i.slot === slot; })[0]; }
+  /** Mở trình chỉnh ảnh. file: ảnh mới chọn (nếu có); nếu không thì chỉnh lại từ ảnh gốc đã lưu. */
+  function editImage(slot, file) {
+    var m = M(), info = slotInfo(slot), old = m.chinhAnh[slot];
+    var gocUrl = file ? null : (old ? old.goc : m.images[slot]);
+    var src = file ? URL.createObjectURL(file) : gocUrl;
+    return ImageEditor.open({ src: src, tiLe: info.tiLe, label: info.label, state: file ? null : old }).then(function (r) {
+      if (file) URL.revokeObjectURL(src);
+      if (!r) return;
+      var card = $('.img-card[data-slot="' + slot + '"] .thumb'); if (card) card.classList.add('loading');
+      toast('Đang tải ảnh lên…');
+      // Ảnh mới: lưu cả ảnh gốc để sau này chỉnh lại không bị giảm chất lượng
+      var goc = file ? prepareOriginal(file).then(function (b) { return upload(b, 'goc' + extOf(b)); }) : Promise.resolve(gocUrl);
+      return goc.then(function (g) {
+        return upload(r.blob, 'anh.jpg').then(function (url) {
+          m.images[slot] = url;
+          m.chinhAnh[slot] = Object.assign({ goc: g }, r.state);
+          return save('Đã cập nhật ảnh (' + r.width + '×' + r.height + ' px)');
+        });
+      });
+    }).catch(function (err) { toast(err.message, true); renderImages(); });
   }
   $('#img-grid').addEventListener('change', function (e) {
     var card = e.target.closest('.img-card'); var file = e.target.files[0]; if (!card || !file) return;
-    var slot = card.getAttribute('data-slot');
-    card.querySelector('.thumb').classList.add('loading');
-    uploadImage(file, 1600, 'image/jpeg').then(function (url) {
-      cfg.images[slot] = url; return save('Đã cập nhật ảnh');
-    }).catch(function (err) { toast(err.message, true); card.querySelector('.thumb').classList.remove('loading'); });
+    e.target.value = '';
+    editImage(card.getAttribute('data-slot'), file);
   });
   $('#img-grid').addEventListener('click', function (e) {
-    if (!e.target.hasAttribute('data-reset')) return;
-    var slot = e.target.closest('.img-card').getAttribute('data-slot');
-    cfg.images[slot] = defaults.images[slot]; save('Đã khôi phục ảnh mẫu').catch(function () {});
+    var card = e.target.closest('.img-card'); if (!card) return;
+    var slot = card.getAttribute('data-slot');
+    if (e.target.hasAttribute('data-edit') || e.target.closest('.thumb')) { editImage(slot); return; }
+    if (e.target.hasAttribute('data-reset')) {
+      M().images[slot] = T().macDinh.images[slot]; delete M().chinhAnh[slot];
+      save('Đã khôi phục ảnh mẫu').catch(function () {});
+    }
   });
   $('#music-file').addEventListener('change', function (e) {
     var f = e.target.files[0]; if (!f) return;
     toast('Đang tải nhạc lên…');
-    upload(f).then(function (url) { cfg.nhacNen = url; return save('Đã cập nhật nhạc nền'); })
+    upload(f).then(function (url) { M().nhacNen = url; return save('Đã cập nhật nhạc nền'); })
       .catch(function (err) { toast(err.message, true); });
     e.target.value = '';
   });
-  $('#music-reset').addEventListener('click', function () { cfg.nhacNen = defaults.nhacNen; save('Đã dùng lại nhạc mẫu').catch(function () {}); });
+  $('#music-reset').addEventListener('click', function () { M().nhacNen = T().macDinh.nhacNen; save('Đã dùng lại nhạc mẫu').catch(function () {}); });
 
-  /** Thu nhỏ ảnh trong trình duyệt trước khi tải lên (ảnh điện thoại thường 5–10MB). */
-  function resize(file, max, type) {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve(file);
-    return new Promise(function (resolve) {
+  function extOf(b) { return b.type === 'image/png' ? '.png' : b.type === 'image/webp' ? '.webp' : '.jpg'; }
+  /** Ảnh gốc giữ nguyên file (không nén lại); chỉ nén khi quá lớn (>20MB) hoặc định dạng lạ. */
+  function prepareOriginal(file) {
+    if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 20e6) return Promise.resolve(file);
+    return resize(file, 4096, 'image/jpeg', 0.95);
+  }
+  /** Thu nhỏ ảnh trong trình duyệt (dùng cho ảnh QR và ảnh gốc quá lớn). */
+  function resize(file, max, type, quality) {
+    return new Promise(function (resolve, reject) {
       var img = new Image(), url = URL.createObjectURL(file);
       img.onload = function () {
         URL.revokeObjectURL(url);
         var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-        if (scale === 1 && file.size < 1.5e6) return resolve(file);
+        if (scale === 1 && file.size < 1.5e6 && /^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
         var c = document.createElement('canvas');
         c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
         var ctx = c.getContext('2d');
         if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(function (b) { resolve(b || file); }, type, 0.86);
+        c.toBlob(function (b) { resolve(b || file); }, type, quality || 0.9);
       };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.')); };
       img.src = url;
     });
   }
@@ -119,36 +179,44 @@
     return resize(file, max, type).then(function (b) { return upload(b, type === 'image/png' ? 'anh.png' : 'anh.jpg'); });
   }
 
-  /* ---------- Nội dung chữ ---------- */
+  /* ---------- Nội dung chữ & link ---------- */
   function renderTexts() {
-    var groups = [];
-    fields.texts.forEach(function (f) {
+    var t = T(), m = M(), def = t.macDinh.texts, groups = [];
+    t.texts.forEach(function (f) {
       var g = groups.filter(function (x) { return x.name === f.group; })[0];
       if (!g) { g = { name: f.group, items: [] }; groups.push(g); }
       g.items.push(f);
     });
     $('#text-groups').innerHTML = groups.map(function (g) {
       return '<div class="group"><h3>' + esc(g.name) + '</h3>' + g.items.map(function (f) {
-        var v = cfg.texts[f.key] || '';
+        var v = m.texts[f.key] || '';
         var rows = Math.max(1, Math.min(8, v.split('\n').length + (v.length > 60 ? Math.floor(v.length / 60) : 0)));
-        return '<div class="text-field' + (v !== defaults.texts[f.key] ? ' changed' : '') + '" data-key="' + f.key + '">' +
-          '<div class="head"><span>' + esc(f.label) + '</span><button type="button" data-reset title="' + esc(defaults.texts[f.key]) + '">Chữ mẫu</button></div>' +
+        return '<div class="text-field' + (v !== def[f.key] ? ' changed' : '') + '" data-key="' + f.key + '">' +
+          '<div class="head"><span>' + esc(f.label) + '</span><button type="button" data-reset title="' + esc(def[f.key]) + '">Chữ mẫu</button></div>' +
           '<textarea rows="' + rows + '">' + esc(v) + '</textarea></div>';
       }).join('') + '</div>';
+    }).join('');
+    $('#link-box').style.display = t.links.length ? '' : 'none';
+    $('#link-list').innerHTML = t.links.map(function (l) {
+      return '<label class="field"><span>' + esc(l.label) + '</span><input data-link="' + l.key + '" value="' + esc(m.links[l.key]) + '" placeholder="https://maps.app.goo.gl/..."></label>';
     }).join('');
   }
   $('#text-groups').addEventListener('input', function (e) {
     var box = e.target.closest('.text-field'); if (!box) return;
     var k = box.getAttribute('data-key');
-    cfg.texts[k] = e.target.value;
-    box.classList.toggle('changed', e.target.value !== defaults.texts[k]);
+    M().texts[k] = e.target.value;
+    box.classList.toggle('changed', e.target.value !== T().macDinh.texts[k]);
     setDirty(true);
   });
   $('#text-groups').addEventListener('click', function (e) {
     if (!e.target.hasAttribute('data-reset')) return;
-    var box = e.target.closest('.text-field'), k = box.getAttribute('data-key');
-    cfg.texts[k] = defaults.texts[k]; box.querySelector('textarea').value = defaults.texts[k];
+    var box = e.target.closest('.text-field'), k = box.getAttribute('data-key'), d = T().macDinh.texts[k];
+    M().texts[k] = d; box.querySelector('textarea').value = d;
     box.classList.remove('changed'); setDirty(true);
+  });
+  $('#link-list').addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-link'); if (!k) return;
+    M().links[k] = e.target.value.trim(); setDirty(true);
   });
 
   /* ---------- Hộp quà ---------- */
@@ -279,7 +347,7 @@
   });
 
   /* ---------- Lưu ---------- */
-  function renderAll() { renderGeneral(); renderImages(); renderTexts(); renderGifts(); renderGuestInput(); renderGuests(); }
+  function renderAll() { renderTemplates(); renderGeneral(); renderImages(); renderTexts(); renderGifts(); renderGuestInput(); renderGuests(); }
   function save(msg) {
     $('#save').disabled = true;
     return api('PUT', '/config', cfg).then(function (j) {
@@ -292,13 +360,13 @@
     if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save().catch(function () {}); }
   });
   $('#reset').addEventListener('click', function () {
-    if (!confirm('Khôi phục toàn bộ chữ, ảnh, nhạc, hộp quà về bản mẫu?')) return;
+    if (!confirm('Khôi phục chữ, ảnh, nhạc của mẫu đang dùng cùng thông tin chung và hộp quà về bản mẫu?\n(Danh sách khách và nội dung các mẫu khác giữ nguyên)')) return;
     api('POST', '/reset').then(function (j) { cfg = j.config; renderAll(); setDirty(false); toast('Đã khôi phục mẫu'); $('#preview').src = '/?t=' + Date.now(); });
   });
 
   /* ---------- Khởi động ---------- */
   api('GET', '/config').then(function (j) {
-    cfg = j.config; fields = j.fields; defaults = j.defaults; banks = j.banks || [];
+    cfg = j.config; defaults = j.defaults; mauList = j.mau || []; banks = j.banks || [];
     renderAll(); setDirty(false); loadFeedback();
     (j.warnings || []).forEach(function (w) {
       var b = document.createElement('div'); b.className = 'warn-banner'; b.textContent = '⚠ ' + w;

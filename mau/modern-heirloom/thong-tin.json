@@ -1,4 +1,15 @@
 {
+  "id": "modern-heirloom",
+  "ten": "Be vàng thanh lịch",
+  "moTa": "Tông kem – vàng nhạt nhẹ nhàng, ảnh bìa lớn, lá trang trí, tờ giấy lời nhắn, album 6 ảnh.",
+  "rong": 428,
+  "cao": 5544,
+  "khoaLoiMoi": "t03",
+  "css": [
+    "/static/css/fonts.css",
+    "/static/css/template.css"
+  ],
+  "anhXemTruoc": "/static/mau/modern-heirloom/xem-truoc.jpg",
   "texts": [
     {
       "key": "t01",
@@ -262,39 +273,85 @@
   "images": [
     {
       "slot": "anh-bia",
-      "label": "Ảnh bìa (đầu thiệp)"
+      "label": "Ảnh bìa (đầu thiệp)",
+      "tiLe": 0.67,
+      "khung": [
+        321,
+        479
+      ]
     },
     {
       "slot": "chu-re",
-      "label": "Ảnh chú rể"
+      "label": "Ảnh chú rể",
+      "tiLe": 0.754,
+      "khung": [
+        242,
+        321
+      ]
     },
     {
       "slot": "co-dau",
-      "label": "Ảnh cô dâu"
+      "label": "Ảnh cô dâu",
+      "tiLe": 0.754,
+      "khung": [
+        242,
+        321
+      ]
     },
     {
       "slot": "album-1",
-      "label": "Album — ảnh 1"
+      "label": "Album — ảnh 1",
+      "tiLe": 1.25,
+      "khung": [
+        180,
+        144
+      ]
     },
     {
       "slot": "album-2",
-      "label": "Album — ảnh 2"
+      "label": "Album — ảnh 2",
+      "tiLe": 1.25,
+      "khung": [
+        180,
+        144
+      ]
     },
     {
       "slot": "album-3",
-      "label": "Album — ảnh 3"
+      "label": "Album — ảnh 3",
+      "tiLe": 0.8,
+      "khung": [
+        180,
+        225
+      ]
     },
     {
       "slot": "album-4",
-      "label": "Album — ảnh 4"
+      "label": "Album — ảnh 4",
+      "tiLe": 1.25,
+      "khung": [
+        180,
+        144
+      ]
     },
     {
       "slot": "album-5",
-      "label": "Album — ảnh 5"
+      "label": "Album — ảnh 5",
+      "tiLe": 0.8,
+      "khung": [
+        180,
+        225
+      ]
     },
     {
       "slot": "album-6",
-      "label": "Album — ảnh 6"
+      "label": "Album — ảnh 6",
+      "tiLe": 0.8,
+      "khung": [
+        180,
+        225
+      ]
     }
-  ]
+  ],
+  "links": []
 }

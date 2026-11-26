@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{og_image}}">
+<meta property="og:url" content="{{og_url}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="{{img:anh-bia}}">
+{{template_css}}
+<link rel="stylesheet" href="/static/css/custom.css">
+</head>
+<body>
+<div id="stage">
+{{stage}}
+</div>
+<!-- Thanh nổi phía dưới -->
+<button id="rsvp-jump" class="floating" type="button">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+  Xác nhận tham dự
+</button>
+<button id="music-btn" type="button" aria-label="Bật/tắt nhạc">
+  <span class="icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg></span>
+  <span><span id="music-label">SOUND OFF</span><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+</button>
+<button id="wish-btn" type="button">Gửi lời chúc</button>
+
+<div id="lightbox" class="overlay">
+  <button id="lb-prev" class="nav" type="button">&#8249;</button>
+  <img id="lightbox-img" alt="">
+  <button id="lb-next" class="nav" type="button">&#8250;</button>
+</div>
+
+<div id="gift-modal" class="overlay">
+  <div class="box">
+    <button class="modal-close" type="button">&times;</button>
+    <h3>Hộp yêu thương</h3>
+    <div id="gift-list"></div>
+  </div>
+</div>
+
+<div id="wish-modal" class="overlay">
+  <form class="box" id="wish-form">
+    <button class="modal-close" type="button">&times;</button>
+    <h3>Gửi lời chúc</h3>
+    <input id="wish-name" maxlength="80" placeholder="Tên của bạn" required>
+    <textarea id="wish-text" maxlength="1000" rows="5" placeholder="Lời chúc gửi tới cô dâu chú rể..." required></textarea>
+    <button type="submit" class="primary">Gửi lời chúc</button>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script>window.CAU_HINH = {{config_json}};</script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

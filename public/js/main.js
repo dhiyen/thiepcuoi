@@ -3,7 +3,7 @@
   var stage = document.getElementById('stage');
   var canvas = document.getElementById('canvas');
   // Kích thước khung lấy từ mẫu đang dùng (mỗi mẫu cao khác nhau)
-  var W = parseFloat(canvas.style.width) || 428, H = parseFloat(canvas.style.height) || 5544;
+  var W = parseFloat(canvas.style.width) || 428, H = parseFloat(canvas.style.height) || 6100;
 
   /* ---------- Co giãn khung thiệp theo màn hình ---------- */
   function fit() {
@@ -16,8 +16,23 @@
   window.addEventListener('resize', fit);
 
   /* ---------- Hiệu ứng hiện dần khi cuộn tới ---------- */
-  // Mỗi khối ghi tên hiệu ứng của mẫu trong data-anim (vd animate-fadeInMix, animate-slideUp)
-  function reveal(el) { el.classList.add(el.getAttribute('data-anim') || 'animate-fadeInMix', 'shown'); }
+  // Mỗi khối ghi tên hiệu ứng của mẫu trong data-anim (vd animate-fadeInMix, animate-slideUp, animate-albumJump)
+  function reveal(el) {
+    var anim = el.getAttribute('data-anim') || 'animate-fadeInMix';
+    el.classList.add(anim, 'shown');
+    // Our Album: các ảnh nhảy vào lần lượt khi cuộn tới
+    if (anim === 'animate-albumJump') {
+      var photos = el.querySelectorAll('.react-photo-album--photo');
+      photos.forEach(function (p, i) {
+        p.style.opacity = '0';
+        p.style.animation = 'none';
+        setTimeout(function () {
+          p.style.opacity = '';
+          p.classList.add('animate-albumJump');
+        }, 80 * i);
+      });
+    }
+  }
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -29,6 +44,39 @@
   } else {
     reveals.forEach(reveal);
   }
+  function typeWrite(el) {
+    var target = el.querySelector('span') || el.querySelector('div[style*="font-size"]');
+    if (!target || target.dataset.typed) return;
+    target.dataset.typed = '1';
+    var speed = parseInt(el.getAttribute('data-speed'), 10) || 55; // tốc độ viết (ms/chữ)
+    var delay = parseInt(el.getAttribute('data-delay'), 10) || 0;  // độ trễ bắt đầu (ms)
+    var text = target.textContent.trim().normalize('NFC');
+    target.innerHTML = '';
+    var chars = [];
+    Array.from(text).forEach(function (ch) {
+      if (ch === '\n') {
+        target.appendChild(document.createElement('br'));
+      } else {
+        var s = document.createElement('span');
+        s.className = 'tw-char';
+        s.textContent = ch;
+        target.appendChild(s);
+        chars.push(s);
+      }
+    });
+    el.classList.add('shown');
+    chars.forEach(function (s, idx) {
+      setTimeout(function () { s.classList.add('on'); }, delay + idx * speed);
+    });
+  }
+
+  function reveal(el) {
+    if (el.getAttribute('data-anim') === 'animate-write') {
+      typeWrite(el);
+      return;
+    }
+    el.classList.add(el.getAttribute('data-anim') || 'animate-fadeInMix', 'shown');
+  }
 
   /* ---------- Đồng hồ đếm ngược ---------- */
   // Giờ cưới tính theo giờ Việt Nam (UTC+7), khách ở múi giờ khác vẫn đếm đúng
@@ -38,7 +86,7 @@
   function tick() {
     var diff = Math.max(0, target - Date.now());
     var d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24,
-        m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
+      m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
     if (cells.d) cells.d.textContent = d;
     if (cells.h) cells.h.textContent = h;
     if (cells.m) cells.m.textContent = m;
@@ -48,7 +96,7 @@
 
   /* ---------- Lịch tháng ---------- */
   // Lịch tự dựng theo ngày cưới, dùng lại đúng kiểu ô ngày của mẫu (ô thường, ô trái tim, ô trống)
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   (function buildCalendar() {
     var grid = document.getElementById('cal-grid'), title = document.getElementById('cal-title');
     if (!grid || !C.thoiGianCuoi) return;
@@ -122,7 +170,7 @@
     musicLabel.textContent = on ? 'SOUND ON' : 'SOUND OFF';
     musicBtn.classList.toggle('playing', on);
   }
-  function play() { audio.play().then(function () { setMusicUI(true); }).catch(function () {}); }
+  function play() { audio.play().then(function () { setMusicUI(true); }).catch(function () { }); }
   musicBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     if (audio.paused) play(); else { audio.pause(); setMusicUI(false); }

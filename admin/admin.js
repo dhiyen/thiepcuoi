@@ -70,7 +70,7 @@
     if (!e.target.hasAttribute('data-use')) return;
     var id = e.target.closest('.tpl').getAttribute('data-id');
     cfg.mauThiep = id;
-    save('Đã đổi sang mẫu "' + T(id).ten + '". Chữ & ảnh của mỗi mẫu được lưu riêng.').catch(function () {});
+    save('Đã đổi sang mẫu "' + T(id).ten + '". Chữ & ảnh của mỗi mẫu được lưu riêng.').catch(function () { });
   });
 
   /* ---------- Thông tin chung ---------- */
@@ -133,7 +133,7 @@
     if (e.target.hasAttribute('data-edit') || e.target.closest('.thumb')) { editImage(slot); return; }
     if (e.target.hasAttribute('data-reset')) {
       M().images[slot] = T().macDinh.images[slot]; delete M().chinhAnh[slot];
-      save('Đã khôi phục ảnh mẫu').catch(function () {});
+      save('Đã khôi phục ảnh mẫu').catch(function () { });
     }
   });
   $('#music-file').addEventListener('change', function (e) {
@@ -143,7 +143,7 @@
       .catch(function (err) { toast(err.message, true); });
     e.target.value = '';
   });
-  $('#music-reset').addEventListener('click', function () { M().nhacNen = T().macDinh.nhacNen; save('Đã dùng lại nhạc mẫu').catch(function () {}); });
+  $('#music-reset').addEventListener('click', function () { M().nhacNen = T().macDinh.nhacNen; save('Đã dùng lại nhạc mẫu').catch(function () { }); });
 
   function extOf(b) { return b.type === 'image/png' ? '.png' : b.type === 'image/webp' ? '.webp' : '.jpg'; }
   /** Ảnh gốc giữ nguyên file (không nén lại); chỉ nén khi quá lớn (>20MB) hoặc định dạng lạ. */
@@ -231,8 +231,10 @@
     var acc = String(g.soTaiKhoan || '').replace(/[\s.\-]/g, '');
     if (!findBank(g.nganHang)) return { msg: g.nganHang ? 'Không nhận ra ngân hàng — hãy chọn tên trong danh sách gợi ý, hoặc tải ảnh QR riêng.' : 'Chọn ngân hàng và nhập số tài khoản để tự tạo mã QR.' };
     if (!/^[0-9A-Za-z]{4,19}$/.test(acc)) return { msg: 'Nhập số tài khoản để tự tạo mã QR.' };
-    return { auto: true, msg: '✓ Mã VietQR tự tạo — quét được bằng mọi app ngân hàng.',
-      src: ('/admin/api/qr.png?nh=' + encodeURIComponent(g.nganHang) + '&stk=' + encodeURIComponent(acc) + '&nd=' + encodeURIComponent(g.noiDung || '')).replace(/'/g, '%27') };
+    return {
+      auto: true, msg: '✓ Mã VietQR tự tạo — quét được bằng mọi app ngân hàng.',
+      src: ('/admin/api/qr.png?nh=' + encodeURIComponent(g.nganHang) + '&stk=' + encodeURIComponent(acc) + '&nd=' + encodeURIComponent(g.noiDung || '')).replace(/'/g, '%27')
+    };
   }
   function qrHtml(g) {
     var st = qrState(g);
@@ -355,9 +357,9 @@
       $('#preview').src = '/?t=' + Date.now();
     }).catch(function (err) { $('#save').disabled = false; toast(err.message, true); throw err; });
   }
-  $('#save').addEventListener('click', function () { save().catch(function () {}); });
+  $('#save').addEventListener('click', function () { save().catch(function () { }); });
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save().catch(function () {}); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save().catch(function () { }); }
   });
   $('#reset').addEventListener('click', function () {
     if (!confirm('Khôi phục chữ, ảnh, nhạc của mẫu đang dùng cùng thông tin chung và hộp quà về bản mẫu?\n(Danh sách khách và nội dung các mẫu khác giữ nguyên)')) return;

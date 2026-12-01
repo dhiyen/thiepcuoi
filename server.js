@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vietqr = require('./lib/vietqr');
+const storage = require('./lib/storage');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -40,15 +41,17 @@ for (const id of fs.readdirSync(path.join(__dirname, 'mau')).sort()) {
 const MAU_IDS = Object.keys(MAU);
 if (!MAU[DEFAULT_CONFIG.mauThiep]) throw new Error('Thiếu mẫu thiệp mặc định: ' + DEFAULT_CONFIG.mauThiep);
 
-function readJson(name, fallback) {
-  try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf8')); }
+async function readJson(name, fallback) {
+  if (storage.isSheetsEnabled()) return storage.readJson(name, fallback);
+  try { return JSON.parse(await fs.promises.readFile(path.join(DATA_DIR, name), 'utf8')); }
   catch { return structuredClone(fallback); }
 }
-function writeJson(name, value) {
+async function writeJson(name, value) {
+  if (storage.isSheetsEnabled()) return storage.writeJson(name, value);
   const file = path.join(DATA_DIR, name);
   const tmp = file + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2));
-  fs.renameSync(tmp, file);
+  await fs.promises.writeFile(tmp, JSON.stringify(value, null, 2));
+  await fs.promises.rename(tmp, file);
 }
 
 /** Nội dung riêng của một mẫu (chữ, ảnh, chỉnh ảnh, link, nhạc), gộp với mặc định của mẫu đó. */
@@ -63,8 +66,8 @@ function mauContent(id, saved) {
     anhChiaSe: MAU[id].info.images.some((i) => i.slot === s.anhChiaSe) ? s.anhChiaSe : d.anhChiaSe,
   };
 }
-function loadConfig() {
-  const saved = readJson('config.json', {});
+async function loadConfig() {
+  const saved = await readJson('config.json', {});
   const mau = { ...(saved.mau || {}) };
   // Bản 1.0 lưu chữ/ảnh/nhạc ở ngoài cùng (chỉ có mẫu Modern Heirloom) → chuyển vào mau['modern-heirloom']
   if (saved.texts || saved.images) {
@@ -113,8 +116,8 @@ function normalizeGuests(list) {
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '#');
 
 /** mauId: chỉ dùng khi quản trị viên xem thử một mẫu khác mẫu đang dùng. */
-function renderInvitation(req, guestName, mauId) {
-  const c = loadConfig();
+async function renderInvitation(req, guestName, mauId) {
+  const c = await loadConfig();
   const id = MAU[mauId] ? mauId : c.mauThiep;
   const { info, macDinh, page } = MAU[id];
   const m = c.mau[id];
@@ -169,11 +172,18 @@ app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true 
 
 // ?mau=<id>: quản trị viên xem thử mẫu khác (khách không đổi được mẫu)
 const previewMau = (req) => (isLoggedIn(req) ? req.query.mau : undefined);
-app.get('/', (req, res) => res.type('html').send(renderInvitation(req, req.query.to, previewMau(req))));
-app.get('/m/:slug', (req, res) => {
-  const g = loadConfig().khachMoi.find((x) => x.slug === req.params.slug);
-  if (!g) return res.redirect('/');
-  res.type('html').send(renderInvitation(req, g.ten, previewMau(req)));
+app.get('/', async (req, res, next) => {
+  try { res.type('html').send(await renderInvitation(req, req.query.to, previewMau(req))); }
+  catch (err) { next(err); }
+});
+app.get('/m/:slug', async (req, res, next) => {
+  try {
+    const c = await loadConfig();
+    const g = c.khachMoi.find((x) => x.slug === req.params.slug);
+    if (!g) return res.redirect('/');
+    res.type('html').send(await renderInvitation(req, g.ten, previewMau(req)));
+  }
+  catch (err) { next(err); }
 });
 app.get('/healthz', (req, res) => res.send('ok'));
 
@@ -182,9 +192,12 @@ async function sendQr(res, payload, cache) {
   if (!payload) return res.status(404).type('text').send('Chưa đủ thông tin để tạo mã QR.');
   res.set('Cache-Control', cache).type('png').send(await vietqr.pngFor(payload));
 }
-app.get('/qr/:i.png', (req, res, next) => {
-  const g = loadConfig().hopQua[Number(req.params.i)];
-  sendQr(res, g && !g.qr ? vietqr.payloadFor(g) : '', 'public, max-age=3600').catch(next);
+app.get('/qr/:i.png', async (req, res, next) => {
+  try {
+    const c = await loadConfig();
+    const g = c.hopQua[Number(req.params.i)];
+    sendQr(res, g && !g.qr ? vietqr.payloadFor(g) : '', 'public, max-age=3600').catch(next);
+  } catch (err) { next(err); }
 });
 
 /* ---------- API công khai: RSVP & lời chúc ---------- */
@@ -199,23 +212,27 @@ function rateLimit(max, windowMs) {
 }
 setInterval(() => hits.clear(), 60 * 60 * 1000).unref();
 
-app.post('/api/rsvp', express.json({ limit: '10kb' }), rateLimit(10, 10 * 60 * 1000), (req, res) => {
+app.post('/api/rsvp', express.json({ limit: '10kb' }), rateLimit(10, 10 * 60 * 1000), async (req, res, next) => {
   const ten = clip(req.body?.ten, 80);
   const thamDu = req.body?.thamDu === 'co' ? 'co' : req.body?.thamDu === 'khong' ? 'khong' : '';
   if (!ten || !thamDu) return res.status(400).json({ error: 'Thiếu tên hoặc lựa chọn tham dự.' });
-  const list = readJson('rsvp.json', []);
-  list.push({ id: crypto.randomUUID(), ten, thamDu, khach: clip(req.body?.khach, 80), luc: new Date().toISOString() });
-  writeJson('rsvp.json', list);
-  res.json({ ok: true });
+  try {
+    const list = await readJson('rsvp.json', []);
+    list.push({ id: crypto.randomUUID(), ten, thamDu, khach: clip(req.body?.khach, 80), luc: new Date().toISOString() });
+    await writeJson('rsvp.json', list);
+    res.json({ ok: true });
+  } catch (err) { next(err); }
 });
 
-app.post('/api/wishes', express.json({ limit: '20kb' }), rateLimit(10, 10 * 60 * 1000), (req, res) => {
+app.post('/api/wishes', express.json({ limit: '20kb' }), rateLimit(10, 10 * 60 * 1000), async (req, res, next) => {
   const ten = clip(req.body?.ten, 80), loiChuc = clip(req.body?.loiChuc, 1000);
   if (!ten || !loiChuc) return res.status(400).json({ error: 'Vui lòng nhập tên và lời chúc.' });
-  const list = readJson('wishes.json', []);
-  list.push({ id: crypto.randomUUID(), ten, loiChuc, khach: clip(req.body?.khach, 80), luc: new Date().toISOString() });
-  writeJson('wishes.json', list);
-  res.json({ ok: true });
+  try {
+    const list = await readJson('wishes.json', []);
+    list.push({ id: crypto.randomUUID(), ten, loiChuc, khach: clip(req.body?.khach, 80), luc: new Date().toISOString() });
+    await writeJson('wishes.json', list);
+    res.json({ ok: true });
+  } catch (err) { next(err); }
 });
 
 /* ---------- Quản trị: trang đăng nhập + cookie phiên ký HMAC ---------- */
@@ -225,10 +242,15 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-// Khoá bí mật ngẫu nhiên lưu trong volume; trộn với mật khẩu để đổi mật khẩu là mọi phiên cũ hết hạn.
-const SECRET_FILE = path.join(DATA_DIR, '.session-secret');
-if (!fs.existsSync(SECRET_FILE)) fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
-const SESSION_KEY = crypto.createHash('sha256').update(fs.readFileSync(SECRET_FILE, 'utf8') + '|' + ADMIN_USER + '|' + ADMIN_PASSWORD).digest();
+// Dùng SECRET riêng trên Vercel; Docker vẫn tự tạo .session-secret trong volume.
+let sessionSecret = process.env.SESSION_SECRET || '';
+if (!sessionSecret && !process.env.VERCEL) {
+  const SECRET_FILE = path.join(DATA_DIR, '.session-secret');
+  if (!fs.existsSync(SECRET_FILE)) fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+  sessionSecret = fs.readFileSync(SECRET_FILE, 'utf8');
+}
+if (!sessionSecret) sessionSecret = crypto.createHash('sha256').update(ADMIN_PASSWORD).digest('hex');
+const SESSION_KEY = crypto.createHash('sha256').update(sessionSecret + '|' + ADMIN_USER + '|' + ADMIN_PASSWORD).digest();
 const COOKIE = 'tc_admin';
 const SESSION_DAYS = 30;
 
@@ -342,14 +364,20 @@ admin.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); })
 admin.get('/', (req, res) => res.sendFile(path.join(__dirname, 'admin/index.html')));
 admin.use('/assets', express.static(path.join(__dirname, 'admin')));
 
-admin.get('/api/config', (req, res) => res.json({
-  config: loadConfig(), defaults: DEFAULT_CONFIG,
+admin.get('/api/config', async (req, res, next) => {
+  try { res.json({
+  config: await loadConfig(), defaults: DEFAULT_CONFIG,
   mau: MAU_IDS.map((id) => ({ ...MAU[id].info, macDinh: MAU[id].macDinh })),
   banks: vietqr.BANKS.map((b) => ({ ten: b.ten, code: b.code, tenDay: b.tenDay })),
   warnings: WEAK_PASSWORD ? ['Mật khẩu quản trị đang quá yếu. Hãy đổi ADMIN_PASSWORD trong file .env (ít nhất 8 ký tự, có chữ và số) rồi chạy lại: docker compose up -d'] : [],
-}));
+  }); } catch (err) { next(err); }
+});
 
-const isAsset = (u) => typeof u === 'string' && (u === '' || /^\/(static|uploads)\/[\w\-./]+$/.test(u)) && !u.includes('..');
+const isAsset = (u) => typeof u === 'string' && (
+  u === '' ||
+  /^\/(static|uploads)\/[\w\-./]+$/.test(u) ||
+  /^https:\/\/[^/]*vercel-storage\.com\/[\w\-./]+/.test(u)
+) && !u.includes('..');
 const BO_LOC = ['goc', 'trong-treo', 'am-ap', 'mat-lanh', 'co-dien', 'den-trang', 'diu-nhe'];
 /** Thông số chỉnh ảnh (cắt, xoay, lật, bộ lọc) để mở lại và chỉnh tiếp từ ảnh gốc. */
 function cleanEdit(e) {
@@ -384,9 +412,10 @@ function cleanMau(id, b, cur) {
   };
 }
 
-admin.put('/api/config', express.json({ limit: '2mb' }), (req, res) => {
+admin.put('/api/config', express.json({ limit: '2mb' }), async (req, res, next) => {
   const b = req.body || {};
-  const cur = loadConfig();
+  try {
+  const cur = await loadConfig();
   const next = {
     mauThiep: MAU[b.mauThiep] ? b.mauThiep : cur.mauThiep,
     tieuDeTrang: clip(b.tieuDeTrang ?? cur.tieuDeTrang, 200),
@@ -401,21 +430,24 @@ admin.put('/api/config', express.json({ limit: '2mb' }), (req, res) => {
     khachMoi: normalizeGuests(b.khachMoi ?? cur.khachMoi).slice(0, 2000),
     mau: Object.fromEntries(MAU_IDS.map((id) => [id, cleanMau(id, b.mau?.[id], cur.mau[id])])),
   };
-  writeJson('config.json', next);
-  cleanupUploads(next);
-  res.json({ ok: true, config: loadConfig() });
+  await writeJson('config.json', next);
+  if (!process.env.VERCEL) cleanupUploads(next);
+  res.json({ ok: true, config: await loadConfig() });
+  } catch (err) { next(err); }
 });
 
 // Khôi phục nội dung mẫu: thông tin chung + chữ/ảnh/nhạc của mẫu đang dùng. Giữ khách mời và nội dung các mẫu khác.
-admin.post('/api/reset', (req, res) => {
-  const cur = loadConfig();
+admin.post('/api/reset', async (req, res, next) => {
+  try {
+  const cur = await loadConfig();
   const next = {
     ...structuredClone(DEFAULT_CONFIG), mauThiep: cur.mauThiep, khachMoi: cur.khachMoi,
     mau: { ...cur.mau, [cur.mauThiep]: mauContent(cur.mauThiep, {}) },
   };
-  writeJson('config.json', next);
-  cleanupUploads(next);
-  res.json({ ok: true, config: loadConfig() });
+  await writeJson('config.json', next);
+  if (!process.env.VERCEL) cleanupUploads(next);
+  res.json({ ok: true, config: await loadConfig() });
+  } catch (err) { next(err); }
 });
 
 // Xem trước mã QR trong trang quản trị khi chưa bấm lưu
@@ -425,16 +457,21 @@ admin.get('/api/qr.png', (req, res, next) => {
 
 const ALLOWED = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'audio/mpeg': '.mp3', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/ogg': '.ogg', 'audio/wav': '.wav' };
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (req, file, cb) => cb(null, Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex') + ALLOWED[file.mimetype]),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => cb(null, Boolean(ALLOWED[file.mimetype])),
 });
-admin.post('/api/upload', upload.single('file'), (req, res) => {
+admin.post('/api/upload', upload.single('file'), async (req, res, next) => {
   if (!req.file) return res.status(400).json({ error: 'File không hợp lệ (chỉ nhận ảnh JPG/PNG/WebP/GIF hoặc nhạc MP3/M4A/OGG/WAV, tối đa 25MB).' });
-  res.json({ url: '/uploads/' + req.file.filename });
+  try {
+    const filename = Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex') + ALLOWED[req.file.mimetype];
+    if (process.env.VERCEL) {
+      const url = await storage.uploadBlob(req.file.buffer, filename, req.file.mimetype);
+      return res.json({ url });
+    }
+    await fs.promises.writeFile(path.join(UPLOAD_DIR, filename), req.file.buffer);
+    res.json({ url: '/uploads/' + filename });
+  } catch (err) { next(err); }
 });
 
 /** Xoá file đã tải lên nhưng không còn được dùng (giữ lại file mới tải < 1 giờ chưa kịp lưu). */
@@ -447,13 +484,19 @@ function cleanupUploads(cfg) {
 }
 
 function listRoute(name) {
-  admin.get(`/api/${name}`, (req, res) => res.json(readJson(`${name}.json`, [])));
-  admin.delete(`/api/${name}/:id`, (req, res) => {
-    writeJson(`${name}.json`, readJson(`${name}.json`, []).filter((x) => x.id !== req.params.id));
-    res.json({ ok: true });
+  admin.get(`/api/${name}`, async (req, res, next) => {
+    try { res.json(await readJson(`${name}.json`, [])); } catch (err) { next(err); }
   });
-  admin.get(`/api/${name}.csv`, (req, res) => {
-    const rows = readJson(`${name}.json`, []);
+  admin.delete(`/api/${name}/:id`, async (req, res, next) => {
+    try {
+      const rows = (await readJson(`${name}.json`, [])).filter((x) => x.id !== req.params.id);
+      await writeJson(`${name}.json`, rows);
+      res.json({ ok: true });
+    } catch (err) { next(err); }
+  });
+  admin.get(`/api/${name}.csv`, async (req, res, next) => {
+    try {
+    const rows = await readJson(`${name}.json`, []);
     const cols = name === 'rsvp' ? ['luc', 'ten', 'thamDu', 'khach'] : ['luc', 'ten', 'loiChuc', 'khach'];
     const cell = (v) => {
       let s = String(v ?? '');
@@ -462,6 +505,7 @@ function listRoute(name) {
     };
     const csv = '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\r\n');
     res.set('Content-Disposition', `attachment; filename="${name}.csv"`).type('text/csv').send(csv);
+    } catch (err) { next(err); }
   });
 }
 listRoute('rsvp');
@@ -474,18 +518,21 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File quá lớn (tối đa 25MB).' : 'Lỗi máy chủ.' });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Thiệp cưới đã chạy (cổng ${PORT} bên trong). Trang quản trị: /admin`);
-  if (!ADMIN_PASSWORD) console.warn('CẢNH BÁO: chưa đặt ADMIN_PASSWORD — trang /admin sẽ bị khoá.');
-  if (WEAK_PASSWORD) console.warn('CẢNH BÁO: ADMIN_PASSWORD quá yếu — hãy đổi trước khi đưa lên mạng.');
-});
-
-// Tắt gọn khi Docker dừng container (không bị treo 10 giây rồi mới bị kill)
-for (const sig of ['SIGTERM', 'SIGINT']) {
-  process.on(sig, () => {
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 3000).unref();
+let server;
+if (require.main === module) {
+  server = app.listen(PORT, () => {
+    console.log(`Thiệp cưới đã chạy (cổng ${PORT} bên trong). Trang quản trị: /admin`);
+    if (!ADMIN_PASSWORD) console.warn('CẢNH BÁO: chưa đặt ADMIN_PASSWORD — trang /admin sẽ bị khoá.');
+    if (WEAK_PASSWORD) console.warn('CẢNH BÁO: ADMIN_PASSWORD quá yếu — hãy đổi trước khi đưa lên mạng.');
   });
+
+  // Tắt gọn khi Docker dừng container (không bị treo 10 giây rồi mới bị kill)
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.on(sig, () => {
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 3000).unref();
+    });
+  }
 }
 
 module.exports = { app, server };

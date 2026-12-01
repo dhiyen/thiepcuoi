@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "buildCommand": "npm install",
+  "framework": null,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{server.js,lib/**,defaults/**,mau/**,views/**,public/**,admin/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index" }
+  ]
+}

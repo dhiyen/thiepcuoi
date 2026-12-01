@@ -30,6 +30,30 @@ docker compose up -d --build
 
 Mở http://localhost:8080 để xem thiệp và http://localhost:8080/admin để quản trị.
 
+## Deploy lên Vercel
+
+1. Tạo Google Sheet, copy Sheet ID từ URL.
+2. Mở [apps-script/Code.gs](apps-script/Code.gs), thay `SHEET_ID` bằng Sheet ID và `SHEET_SECRET` bằng chuỗi bí mật.
+3. Trong Google Apps Script, tạo project mới, dán nội dung `Code.gs`, chọn **Triển khai → Triển khai dạng mới → Web app**, cho phép **Bất kỳ ai** truy cập.
+URL
+https://script.google.com/macros/s/AKfycby9jJkkRKwX6dtU4SnNDxTgAHUjjflsbrXmIw75z7YHYjB5JiyEzdjqGu0X4eF0QLqBsA/exec
+ID Triển khai: AKfycby9jJkkRKwX6dtU4SnNDxTgAHUjjflsbrXmIw75z7YHYjB5JiyEzdjqGu0X4eF0QLqBsA
+4. Tạo **Vercel Blob** trong phần Storage của project và lấy `BLOB_READ_WRITE_TOKEN`.
+5. Thêm các biến môi trường trên Vercel:
+   ```env
+   ADMIN_USER=admin
+   ADMIN_PASSWORD=<mật khẩu mạnh>
+   SESSION_SECRET=<chuỗi ngẫu nhiên dài>
+   PUBLIC_URL=https://ten-du-an.vercel.app
+   GOOGLE_SHEET_WEBAPP_URL=<URL Google Apps Script Web App>
+   GOOGLE_SHEET_SECRET=<chuỗi bí mật giống SHEET_SECRET>
+   BLOB_READ_WRITE_TOKEN=<token Vercel Blob>
+   TRUST_PROXY=true
+   ```
+6. Import repository bằng Vercel hoặc chạy `vercel` rồi `vercel --prod`.
+
+Dữ liệu cấu hình, khách mời, RSVP và lời chúc được lưu trong tab `Database` của Google Sheet. Ảnh và nhạc tải lên được lưu trong Vercel Blob. Nếu chưa cấu hình Google Sheet và Blob, dữ liệu chỉ lưu tạm trên máy/Docker.
+
 ## Đưa lên server (VPS Linux có Docker)
 
 1. Chép cả thư mục lên server, trừ `node_modules`:

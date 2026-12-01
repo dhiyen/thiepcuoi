@@ -13,6 +13,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@vercel/blob": "^2.0.0",
     "express": "^5.3.0",
     "multer": "^2.5.0",
     "qrcode": "^1.5.4"

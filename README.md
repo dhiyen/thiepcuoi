@@ -39,6 +39,8 @@ URL
 https://script.google.com/macros/s/AKfycby9jJkkRKwX6dtU4SnNDxTgAHUjjflsbrXmIw75z7YHYjB5JiyEzdjqGu0X4eF0QLqBsA/exec
 ID Triển khai: AKfycby9jJkkRKwX6dtU4SnNDxTgAHUjjflsbrXmIw75z7YHYjB5JiyEzdjqGu0X4eF0QLqBsA
 4. Tạo **Vercel Blob** trong phần Storage của project và lấy `BLOB_READ_WRITE_TOKEN`.
+BLOB_STORE_ID="store_M8TejUhuj8MnTqcx"
+BLOB_READ_WRITE_TOKEN="vercel_blob_rw_M8TejUhuj8MnTqcx_dpIkfNnzWhb4iRT9ktaEEoLFLzHHef"
 5. Thêm các biến môi trường trên Vercel:
    ```env
    ADMIN_USER=admin

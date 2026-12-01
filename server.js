@@ -8,7 +8,10 @@ const vietqr = require('./lib/vietqr');
 const storage = require('./lib/storage');
 
 const PORT = Number(process.env.PORT) || 3000;
-const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
+const DATA_DIR = path.resolve(
+  process.env.DATA_DIR ||
+  (process.env.VERCEL ? '/tmp/thiepcuoi-data' : path.join(__dirname, 'data'))
+);
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
